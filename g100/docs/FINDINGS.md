@@ -102,7 +102,29 @@ The packet is six words: attributes, exinf, entry, priority (1 to 511), stack si
 | Buffer addresses (`+0x10`, `+0x14`) | Clear bit 28 before use |
 | Pixel format | 32-bit word `0xRRGGBBAA` |
 
-**Confirmed.** The rear screen shows the top-left 960 x 640. The viewfinder shows the full 1280 x 960, so NOVA's menu is not centred there.
+**Confirmed.** The rear screen shows the top-left 960 x 640. The viewfinder shows the full 1280 x 960. In 16:9 video the picture covers rows 50 to 589 on the rear screen and 120 to 839 in the viewfinder.
+
+### Which display is in use
+
+| Item | Value |
+|---|---|
+| Display mode word | `0x084753FC` |
+| 0 | Rear screen, 960 x 640 |
+| 1 | Viewfinder, 1280 x 960 |
+| 12 | Viewfinder, 1280 x 480 (from the code only; not seen on the camera) |
+| Set by | `0x054D58EA` |
+| Width and height in use | `0x0861FA48`, `0x0861FA4C` |
+
+**Confirmed** for modes 0 and 1. The camera passes this value to its display driver on every overlay swap.
+
+Two things that do not work:
+
+- `0x08475F5C` looks like the same flag, but stayed at 0 in the viewfinder.
+- The layer record at `0x06A45850` cannot tell them apart. Its first entry covers the rear screen and the viewfinder together.
+
+### Drawing guides over live view
+
+The camera wipes and repaints a whole buffer at a time, so guides must be put back after each repaint. Drawing in both buffers from the swap hook works without flicker. Check a few sample points first and redraw only if they have changed. Write only to transparent pixels, so the camera's icons stay on top. **Confirmed.** The overlay is not recorded in video.
 
 ### Holding the buffer swap
 
@@ -112,8 +134,8 @@ The camera redraws its overlay constantly. To stop it drawing over a menu, hook 
 |---|---|---|
 | Swap call, `r0` = EGL surface, `r1` = pointer to buffer index | `0x054BEB94` | `0x054D5C24` |
 | Original target | `0x054F3252` | `0x054EA4EE` |
-| Rear screen manager | `0x08623328` | `0x0861FA30` |
-| Viewfinder manager | `0x08623360` | `0x0861FA68` |
+| Main output manager (rear screen and viewfinder) | `0x08623328` | `0x0861FA30` |
+| Second output manager (probably HDMI) | `0x08623360` | `0x0861FA68` |
 
 ### Hiding the focus box, level and histogram
 

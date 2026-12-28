@@ -10,11 +10,14 @@ for a,c in (('tr("LUT off tile")','"LUT off  ·  "'),('"Tap to load a film"','"T
     assert m.count(a)==1,a
     m=m.replace(a,c)
 open('out/menu_g100d_generated.inc','w',encoding='utf8').write(m)
+f=open(D+'/simulator/feat_g100d.c',encoding='utf8').read()               # one more saved setting: picture shape for the guides
+k='#define EXTRA_ITEMS(X) ';assert f.count(k)==1
+open('out/feat_g100.c','w',encoding='utf8').write(f.replace(k,'extern int g100_shape;\n'+k+'X(pic_shape, g100_shape, 0, 3, 0) '))
 sp.check_call([sys.executable,'mkplat.py']);sp.check_call([sys.executable,'mkpages.py'])
 gen=lambda n:('out/%s_g100d_generated.c'%n) if os.path.exists('out/%s_g100d_generated.c'%n) else U+'/%s.c'%n
 cpu=['-mcpu=cortex-a7','-mthumb'];cc='arm-none-eabi-gcc'
 F=cpu+'-Os -ffreestanding -nostdlib -ffunction-sections -fdata-sections -fno-builtin -fno-exceptions -fstack-usage -DNOVA_NO_S9 -DCUBE_HOST'.split()+['-I'+x for x in('.','out',D+'/simulator',U)]
-srcs=[gen('gfx'),'out/ui_g100d_generated.c',D+'/simulator/menu_g100d_port.c',gen('can')]+[U+'/%s.c'%n for n in('filmdb','looks')]+['out/assets.c']+[U+'/%s.c'%n for n in('lutc','lut3d','cube')]+[D+'/simulator/feat_g100d.c','out/pages_g100.c','i18n_g100.c','stubs_g100.c','out/plat_g100.c']
+srcs=[gen('gfx'),'out/ui_g100d_generated.c',D+'/simulator/menu_g100d_port.c',gen('can')]+[U+'/%s.c'%n for n in('filmdb','looks')]+['out/assets.c']+[U+'/%s.c'%n for n in('lutc','lut3d','cube')]+['out/feat_g100.c','out/pages_g100.c','i18n_g100.c','stubs_g100.c','out/plat_g100.c']
 sp.check_call([cc,*cpu,'-c','entry_g100.S','-o','obj/entry.o']);objs=['obj/entry.o']
 for s in srcs:
     o='obj/'+os.path.basename(s)[:-2]+'.o';objs.append(o)

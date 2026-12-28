@@ -18,11 +18,12 @@ It has been tested on one camera.
 | Film shelf, fine-tuning and live peek | Working on the camera |
 | Film looks in live view, JPEGs and video | Working on the camera |
 | Settings saved to the card | Working on the camera |
-| Your own `.cube` files | Not tested on the camera |
-| Grain, frame guides, battery icon | Not included yet |
+| Your own `.cube` files | Working on the camera |
+| Frame guides and safe area, on the rear screen and in the viewfinder | Working on the camera with 2.39:1 in 16:9 video. Not recorded in the video |
+| Grain, battery icon | Not included yet |
 | Video tools, Open Gate, LiveND | Not included yet |
 
-The interface is in English only, to save memory. Use the rear screen, because the menu is not centred in the viewfinder.
+The interface is in English only, to save memory.
 
 ## Install
 
@@ -53,6 +54,16 @@ NOVA stays available when you switch off and on. Repeat the steps after the batt
 | Half-press | Close NOVA and focus |
 | Touch | Tap, drag and swipe in the menu |
 
+### Your own `.cube` files
+
+Put them in a folder called `LUTS` at the top level of the card. Names must be 8 characters or fewer, ending in `.CUB`, for example `MYLOOK.CUB`. Files up to 33-point work; 65-point files are too big. They appear in NOVA under **Live LUT**.
+
+### Frame guides
+
+Open **Overlays**, choose a guide, then set **Picture shape** to match your photo or video format, such as 16:9 for video. NOVA cannot read the format from the camera yet, so change it when you change format.
+
+The guides stay off in one half-resolution viewfinder mode, shown as **Viewfinder (12)** beside **Display in use** on the About page.
+
 The film name shows for about 4 seconds after start-up or closing NOVA. You can turn it off under **Interface**.
 
 NOVA creates `NOVA.CFG`, `NOVA.NEW` and `NOVA.RUN` on the card.
@@ -82,8 +93,7 @@ Planned or being looked into. Nothing here is promised, and some of it may turn 
 
 | Feature | Where it stands |
 |---|---|
-| `.cube` files | The code is included; needs testing on the camera |
-| Frame guides | NOVA has these; needs a safe way to draw them on this camera |
+| Picture shape set automatically | You choose it by hand for now |
 | Battery icon | The camera's battery reading has not been found yet |
 | JPEG grain | A possible hook has been found, not tried |
 | LiveND | Likely hooks have been found, not tried |

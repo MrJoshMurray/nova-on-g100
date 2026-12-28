@@ -54,6 +54,7 @@ typedef struct {
     u32 rec_top, vis_masked;                            /* 0x8c */
     u32 loader_off, info_calls;                         /* 0x94: loader calls stopped while running */
     u32 pool, touches, touch_xy, touch_kept;            /* 0x9c */
+    u32 guide_draws;                                    /* 0xac */
 } state_t;
 __attribute__((section(".bss.state"), aligned(64), used)) volatile state_t S;
 
@@ -71,7 +72,7 @@ static volatile u32 packed_front;
 static u8  lut_tmp[2187];
 
 static volatile u32 ticks_ms, ui_dirty, open_req, close_req, wait_release, live, raw_keys, last_input;
-static volatile u32 chip_ready, raw_half;
+static volatile u32 chip_ready, raw_half, chip_ofs;
 typedef struct { u32 edge, held; } key_ev;
 #define QM 15u
 static volatile key_ev kq[QM + 1];
@@ -94,18 +95,23 @@ static void flush_rows(u32 fb, u32 x, u32 y, u32 w, u32 h)
     u32 a = (fb + x * 4u) & ~63u, n = w * 4u + 64u;
     for (u32 j = y; j < y + h; j++) dcache_clean_inv((void *)(a + j * STRIDE * 4u), n);
 }
-static void clear_screen(void)                          /* the camera repaints its own icons at the next swap */
+static void clear_rect(u32 x0, u32 y0, u32 w, u32 h)     /* the camera repaints its own icons at the next swap */
 {
     u32 fb[2];
     if (!buffers(fb)) return;
     for (int k = 0; k < 2; k++) {
-        flush_rows(fb[k], 0, 0, VIS_W, VIS_H);
-        for (u32 y = 0; y < VIS_H; y++) {
+        flush_rows(fb[k], x0, y0, w, h);
+        for (u32 y = y0; y < y0 + h; y++) {
             volatile u32 *p = (volatile u32 *)fb[k] + y * STRIDE;
-            for (u32 x = 0; x < VIS_W; x++) p[x] = 0;
+            for (u32 x = x0; x < x0 + w; x++) p[x] = 0;
         }
-        flush_rows(fb[k], 0, 0, VIS_W, VIS_H);
+        flush_rows(fb[k], x0, y0, w, h);
     }
+}
+static u32 menu_ofs;                                    /* the menu's x and y: 0 rear screen, 160 viewfinder (centred) */
+static void clear_screen(void)
+{
+    if (menu_ofs || DISPLAY_EVF) clear_rect(0, 0, 1280, 960); else clear_rect(0, 0, VIS_W, VIS_H);
 }
 static int swap_reg_ok(void)
 {
@@ -299,7 +305,77 @@ const char *g100_touch_text(void)
     b[i] = 0; return b;
 }
 
+const char *g100_display_text(void)
+{
+    u32 m = OSD_MODE, w = OSD_MGR[0x18 / 4];
+    if (m == 0u && w == 960u) return "Rear (0)";
+    if (m == 1u && w == 1280u) return "Viewfinder (1)";
+    if (m == 12u) return "Viewfinder (12)";
+    return "Unknown";
+}
+
 /* ---- overlay swap: camera's display task ---- */
+/* Frame guides and safe area, inside the picture area for the chosen picture shape. The camera wipes and repaints a
+ * whole buffer at a time, so sample points tell whether our last drawing is still there; if it is, nothing is
+ * touched. Only transparent pixels are
+ * written, so the camera's icons are never covered. */
+int g100_shape;                                         /* 0 = 3:2, 1 = 16:9, 2 = 4:3, 3 = 1:1; saved as pic_shape */
+#define HUD_N 24
+static u32 hud_seen[2][HUD_N], hud_key[2];
+static void hud_span(u32 *fb, int x0, int x1, int y, u32 c, int dash)
+{
+    if (x1 <= x0) return;
+    u32 *p = fb + (u32)y * STRIDE; u32 a = (u32)(p + x0) & ~63u, n = (((u32)(p + x1) + 63u) & ~63u) - a;
+    dcache_clean_inv((void *)a, n);
+    for (int x = x0; x < x1; x++) if (!(p[x] & 0xFFu) && (!dash || (x & 7) < 5)) p[x] = c;
+    dcache_clean_inv((void *)a, n);
+}
+static void draw_guides(const u32 *fbs)
+{
+    static const short RECT[8][4] = {
+        { 0, 0, 960, 640 },   { 0, 50, 960, 590 },   { 53, 0, 907, 640 }, { 160, 0, 800, 640 },     /* rear screen */
+        { 0, 53, 1280, 907 }, { 0, 120, 1280, 840 }, { 0, 0, 1280, 960 }, { 160, 0, 1120, 960 } };  /* viewfinder */
+    u32 evf = DISPLAY_EVF;
+    static const u8 DIM_A[6] = { 0, 51, 102, 153, 204, 255 };
+    if (!live || OSD_MODE == 12u || (cfg.guides <= 0 && cfg.safe <= 0)) { hud_key[0] = hud_key[1] = 0; return; }
+    const short *r = RECT[(g100_shape & 3) + evf * 4];
+    int x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3], a = 0, b = 0, kind = feat_guide_lines(x0, y0, x1, y1, &a, &b);
+    int m = cfg.safe == 1 ? 20 : 10, sx = (x1 - x0) / m, sy = (y1 - y0) / m;
+    u32 dim = cfg.guide_dim > 0 && cfg.guide_dim < 6 ? DIM_A[cfg.guide_dim] : 0, gc = s43_to_osd(feat_guide_colour());
+    u32 key = 1u | (u32)cfg.guides << 4 | (u32)cfg.guide_dim << 8 | (u32)cfg.guide_color << 12 | (u32)cfg.safe << 16 | (u32)g100_shape << 20 | evf << 24;
+    for (int k = 0; k < 2; k++) {
+        static u32 seen[HUD_N]; u32 *fb = (u32 *)fbs[k], any = 0; int same = hud_key[k] == key;
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < HUD_N; i++) {           /* half on the guide lines, half on the safe-area sides */
+                int f = (i % 12) * (y1 - y0 - 80) / 12 + y0 + 40, x, y;
+                if (i < 12) { x = kind == 2 ? (i & 1 ? b : a) : x0 + 30 + i * (x1 - x0 - 60) / 12; y = kind == 2 ? f : i & 1 ? b : a; }
+                else { x = i & 1 ? x1 - 1 - sx : x0 + sx; y = f; }
+                u32 *p = fb + (u32)y * STRIDE + x;
+                dcache_clean_inv((void *)((u32)p & ~63u), 64);
+                seen[i] = *(volatile u32 *)p;
+                if (!pass && seen[i] != hud_seen[k][i]) same = 0;
+            }
+            if (same || pass) break;
+            for (int y = y0; kind && y < y1; y++) {
+                if (kind == 1) {
+                    if (y >= a && y < b + 2) { if (y < a + 2 || y >= b) hud_span(fb, x0, x1, y, gc, 0); }
+                    else if (dim) hud_span(fb, x0, x1, y, dim, 0);
+                } else {
+                    if (dim) { hud_span(fb, x0, a, y, dim, 0); hud_span(fb, b + 2, x1, y, dim, 0); }
+                    hud_span(fb, a, a + 2, y, gc, 0); hud_span(fb, b, b + 2, y, gc, 0);
+                }
+            }
+            if (cfg.safe > 0) for (int y = y0 + sy; y < y1 - sy; y++) {
+                if (y == y0 + sy || y == y1 - 1 - sy) hud_span(fb, x0 + sx, x1 - sx, y, 0xFFFFFF8Cu, 1);
+                else if ((y & 7) < 5) { hud_span(fb, x0 + sx, x0 + sx + 1, y, 0xFFFFFF8Cu, 0); hud_span(fb, x1 - 1 - sx, x1 - sx, y, 0xFFFFFF8Cu, 0); }
+            }
+            S.guide_draws++;
+        }
+        if (same) continue;
+        for (int i = 0; i < HUD_N; i++) { hud_seen[k][i] = seen[i]; any |= seen[i]; }
+        hud_key[k] = any ? key : 0;
+    }
+}
 __attribute__((used)) int swap_hold(u32 *idx)
 {
     if (S.magic != MAGIC) return 0;
@@ -314,16 +390,19 @@ __attribute__((used)) int swap_hold(u32 *idx)
         return 1;
     }
     u32 fb[2];
-    if (chip_ready && buffers(fb)) {
-        const u32 y0 = CHIP_Y + CHIP_TOP;
+    if (!buffers(fb)) return 0;
+    draw_guides(fb);
+    if (chip_ready) {
+        const u32 o = DISPLAY_EVF ? 160u : 0, y0 = CHIP_Y + CHIP_TOP + o, cx = CHIP_X + o;
+        chip_ofs = o;
         for (int k = 0; k < 2; k++) {
-            flush_rows(fb[k], CHIP_X, y0, CHIP_W, CHIP_ROWS);
+            flush_rows(fb[k], cx, y0, CHIP_W, CHIP_ROWS);
             for (u32 j = 0; j < CHIP_ROWS; j++) {
-                u32 *d = (u32 *)fb[k] + (y0 + j) * STRIDE + CHIP_X;
+                u32 *d = (u32 *)fb[k] + (y0 + j) * STRIDE + cx;
                 const u32 *p = chip + j * CHIP_W;
                 for (int i = 0; i < CHIP_W; i++) if (p[i]) d[i] = p[i];
             }
-            flush_rows(fb[k], CHIP_X, y0, CHIP_W, CHIP_ROWS);
+            flush_rows(fb[k], cx, y0, CHIP_W, CHIP_ROWS);
         }
     }
     return 0;
@@ -407,6 +486,9 @@ static int render(void)
     u32 fb[2]; int sent = 0;
     if (!buffers(fb)) return 0;
     if (fb[0] != hash_fb) hash_ok = 0;
+    u32 o = DISPLAY_EVF ? 160u : 0;
+    if (o != menu_ofs) { clear_screen(); menu_ofs = o; clear_screen(); hash_ok = 0; }   /* eye to or from the viewfinder */
+    u32 org = o * STRIDE + o;
     for (int y0 = 0, i = 0; y0 < SCR_H; y0 += BAND_H, i++) {
         if (!S.open || close_req) { hash_ok = 0; return sent; }
         g_band(band, y0, BAND_H);
@@ -416,8 +498,8 @@ static int render(void)
         band_hash[i] = h;
         int dy = y0 * 4 / 3, dh = BAND_H * 4 / 3;
         for (int k = 0; k < 2; k++) {
-            scale43_band(band, BAND_H, (u32 *)fb[k], dy, (int)STRIDE, phase_a.scale_row, scale_b, 1);
-            flush_rows(fb[k], 0, (u32)dy, VIS_W, (u32)dh);
+            scale43_band(band, BAND_H, (u32 *)fb[k] + org, dy, (int)STRIDE, phase_a.scale_row, scale_b, 1);
+            flush_rows(fb[k], o, (u32)dy + o, VIS_W, (u32)dh);
         }
         S.beat = 0; sent++;
     }
@@ -434,12 +516,8 @@ static void update_chip(void)
     if (k == 1 && (ticks_ms - chip_t0 > CHIP_MS || raw_half)) k = 0;   /* the film name: briefly, never while shooting */
     if (!k) {
         if (chip_ready) {
-            u32 fb[2]; chip_ready = 0; nap(20);
-            if (!S.open && buffers(fb)) for (int b = 0; b < 2; b++) {
-                flush_rows(fb[b], CHIP_X, CHIP_Y, CHIP_W, CHIP_H);
-                for (u32 y = CHIP_Y; y < CHIP_Y + CHIP_H; y++) for (u32 x = CHIP_X; x < CHIP_X + CHIP_W; x++) ((volatile u32 *)fb[b])[y * STRIDE + x] = 0;
-                flush_rows(fb[b], CHIP_X, CHIP_Y, CHIP_W, CHIP_H);
-            }
+            chip_ready = 0; nap(20);
+            if (!S.open) clear_rect(CHIP_X + chip_ofs, CHIP_Y + chip_ofs, CHIP_W, CHIP_H);
         }
         was_k = 0; return;
     }
@@ -502,7 +580,7 @@ static void nova_task(u32 exinf)
     g_init(band);
     feat_init();
     if (cfg_load_result <= 0) { cfg.lang = 1; cfg.open_combo = 2; }
-    cfg.grain = 1; cfg.guides = 0; cfg.safe = 0;        /* not available on this model yet */
+    cfg.grain = 1;        /* not available on this model yet */
     cfg.rec_limit_off = 0; cfg.sscan = 0; cfg.open_gate = 0; cfg.vq = 0; cfg.br4k = 0;
     i18n_init(); pages_init();
     S.luts = (u32)n_luts; S.cfg_result = (u32)cfg_load_result;
@@ -542,6 +620,7 @@ static void nova_task(u32 exinf)
             can_lease(1);
             kq_tail = kq_head; tq_tail = tq_head; hash_ok = 0;
             menu_open();
+            menu_ofs = 0;
             S.open = 1; S.opens++; ui_dirty = 1;
             nap(20);                                    /* let a swap already under way finish */
             layers(1);
