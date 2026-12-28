@@ -70,5 +70,9 @@ FW_T(void, vis_unlock,  0x04C21DC8u, u32 id, u32 *ctx);                         
 #define LOADER_WORD  0xF5DBB570u                       /* push {r4-r6,lr} + first half of bl */
 /* state */
 #define RTC_HMS   ((volatile const u8 *)0x06A535B0u)   /* D: hour, minute, second */
+/* Both JPEG builders pass a private 124-byte effect record to this selector (same layout as on the G100D). */
+#define FX_SITE_A 0x04DC3DC0u
+#define FX_SITE_B 0x04DC44B0u
+#define FX_ORIG   0x04DC3B72u
 #define REC_STATE (*(volatile u32 *)0x06AF73C0u)       /* D: 0 = idle */
 #endif

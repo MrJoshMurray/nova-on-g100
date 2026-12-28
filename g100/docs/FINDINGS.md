@@ -202,6 +202,20 @@ The call at `0x04E341AA` (bytes `FF F7 D7 FA`) goes to the loader at `0x04E3375C
 
 As a check, mid-tones and highlights in a JPEG taken with a stock monochrome table measured Cb -20 and Cr +12, exactly what the table specifies.
 
+## JPEG grain
+
+**Confirmed.** Before developing a JPEG, two builders pass a private 124-byte effect record to one selector. Ask for grain there and the camera does the rest. The record has the same layout as on the G100D.
+
+| Item | Address |
+|---|---|
+| Calls, bytes `FF F7 D7 FE` and `FF F7 5F FB`, `r0` = record, `r1` = result | `0x04DC3DC0`, `0x04DC44B0` |
+| Selector | `0x04DC3B72` |
+
+- Words 3, 6, 8, 13, 18, 20, 22 and 26 switch on the different effects. Leave the record alone if any is already set.
+- For grain, set word 22 to 1, word 23 to the strength (1 to 3), and words 24 and 25 to 0. This becomes filter type 9, handled by `imf_mono_grain_effect_filter`.
+
+Measured on a plain bright wall (standard deviation of fine detail in 8-bit brightness): 1 with grain off, then 11, 21 and 32 for strengths 1 to 3. Colour is almost unaffected.
+
 ## Camera state
 
 | Item | Address | Status |
@@ -217,7 +231,6 @@ As a check, mid-tones and highlights in a JPEG taken with a stock monochrome tab
 |---|---|---|---|
 | Live composite | `0x39253C`, `0x3926CE`, `0x392876` | `0x3922DA` | All three spacings identical to the G100D |
 | Shutter decision | `0x1AFCAA`, `0x1B0C36`, `0x1B0FC0` | `0x1AEF18` | All three spacings identical |
-| JPEG grain | `0x343DC0`, `0x3444B0` | `0x343B72` | Candidate only: one of two spacings identical |
 
 Not found yet: shutter count and the video feature addresses (bitrate, recording limit, Open Gate).
 

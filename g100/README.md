@@ -21,7 +21,7 @@ It has been tested on one camera.
 | Your own `.cube` files | Working on the camera |
 | Frame guides and safe area, on the rear screen and in the viewfinder | Working on the camera with 2.39:1 in 16:9 video. Not recorded in the video |
 | Battery level in the menu (100, 75, 50, 20 or 5%) | Working on the camera; seen at 20% only |
-| Grain | Not included yet |
+| JPEG grain: Low, Standard and High | Working on the camera |
 | Video tools, Open Gate, LiveND | Not included yet |
 
 The interface is in English only, to save memory.
@@ -59,6 +59,10 @@ NOVA stays available when you switch off and on. Repeat the steps after the batt
 
 Put them in a folder called `LUTS` at the top level of the card. Names must be 8 characters or fewer, ending in `.CUB`, for example `MYLOOK.CUB`. Files up to 33-point work; 65-point files are too big. They appear in NOVA under **Live LUT**.
 
+### JPEG grain
+
+Open **Fine-tune**, scroll down to **Grain and texture**, and set **Grain (photos)**. It uses the camera's own grain filter, so it affects JPEGs only, not RAW files, live view or video. After switching on, it stays off until you load a film or change the setting. JPEG files are roughly twice as big with grain on.
+
 ### Frame guides
 
 Open **Overlays**, choose a guide, then set **Picture shape** to match your photo or video format, such as 16:9 for video. NOVA cannot read the format from the camera yet, so change it when you change format.
@@ -95,7 +99,6 @@ Planned or being looked into. Nothing here is promised, and some of it may turn 
 | Feature | Where it stands |
 |---|---|
 | Picture shape set automatically | You choose it by hand for now |
-| JPEG grain | A possible hook has been found, not tried |
 | LiveND | Likely hooks have been found, not tried |
 | Video tools (bitrate, recording limit, Synchro Scan) | Addresses not found yet |
 | Open Gate | Addresses not found yet; may not be possible |

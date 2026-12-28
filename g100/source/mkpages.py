@@ -7,13 +7,13 @@ def drop(start):                              # drop one item row
     global s
     assert s.count(start)==1,start
     i=s.index(start);j=s.index('\n',i);s=s[:i]+s[j+1:]
-for r in (' {"Grain and texture"',' {"Grain (photos)"',' {"Highlight diffusion"',' {"Film halation"',' {"Open NOVA with"',
+for r in (' {"Highlight diffusion"',' {"Film halation"',' {"Open NOVA with"',
           ' {"3rd-party lens EFC"',' {"LiveND (Live Composite)"','    ABOUT_ROW("Shutter count"','    ABOUT_ROW("Power count"'):drop(r)
 rep('return "DC-G100D"','return "DC-G100"');rep('return "V1.5"','return "1.31"')
 rep('    ABOUT_ROW("Port by", IC_CHECK_CIRCLE, inf_port),','    ABOUT_ROW("G100D port by", IC_CHECK_CIRCLE, inf_port),')
 rep('#undef ABOUT_ROW','#undef ABOUT_ROW\n')
-rep('    ABOUT_ROW("Firmware", IC_MEMORY, inf_fw),','    ABOUT_ROW("Firmware", IC_MEMORY, inf_fw),\n    ABOUT_ROW("Spare memory check", IC_MEMORY, inf_spare),\n    ABOUT_ROW("Last touch", IC_MEMORY, inf_info),\n    ABOUT_ROW("Display in use", IC_MEMORY, inf_disp),')
-rep('static const char *inf_ver(item *it)','extern const char *g100_display_text(void);\nstatic const char *inf_disp(item *it) { (void)it; return g100_display_text(); }\nextern const char *g100_touch_text(void);\nstatic const char *inf_info(item *it) { (void)it; return g100_touch_text(); }\nextern const char *g100_spare_text(void);\nstatic const char *inf_spare(item *it) { (void)it; return g100_spare_text(); }\nstatic const char *inf_ver(item *it)')
+rep('    ABOUT_ROW("Firmware", IC_MEMORY, inf_fw),','    ABOUT_ROW("Firmware", IC_MEMORY, inf_fw),\n    ABOUT_ROW("Spare memory check", IC_MEMORY, inf_spare),\n    ABOUT_ROW("Last touch", IC_MEMORY, inf_info),\n    ABOUT_ROW("Display in use", IC_MEMORY, inf_disp),\n    ABOUT_ROW("JPEGs with grain", IC_MEMORY, inf_grain),')
+rep('static const char *inf_ver(item *it)','extern const char *g100_grain_text(void);\nstatic const char *inf_grain(item *it) { (void)it; return g100_grain_text(); }\nextern const char *g100_display_text(void);\nstatic const char *inf_disp(item *it) { (void)it; return g100_display_text(); }\nextern const char *g100_touch_text(void);\nstatic const char *inf_info(item *it) { (void)it; return g100_touch_text(); }\nextern const char *g100_spare_text(void);\nstatic const char *inf_spare(item *it) { (void)it; return g100_spare_text(); }\nstatic const char *inf_ver(item *it)')
 rep('{&pg_looks, &pg_video, &pg_over, &pg_disp, &pg_tools, &pg_about}','{&pg_looks, &pg_over, &pg_disp, &pg_tools, &pg_about}')
 rep('"Shows the active look while shooting"','"Shows the active look for a few seconds after NOVA closes"')
 rep('    ABOUT_ROW("G100D port by"','    ABOUT_ROW("G100 port by", IC_CHECK_CIRCLE, inf_port100),\n    ABOUT_ROW("G100D port by"')

@@ -22,7 +22,7 @@ void pages_init(void);
 void g100d_menu_key(u32 pressed, u32 held);
 void g100d_cfg_begin(void);
 extern int cfg_load_result;
-extern void lut_tramp(void), key_tramp(void), swap_tramp(void), vis_tramp(void), info_tramp(void), touch_tramp(void), taf_tramp(void);
+extern void lut_tramp(void), key_tramp(void), swap_tramp(void), vis_tramp(void), info_tramp(void), touch_tramp(void), taf_tramp(void), fx_tramp(void);
 extern u32 __bss_start[], __bss_end[];
 
 /*@MEMHELPERS@*/
@@ -55,6 +55,7 @@ typedef struct {
     u32 loader_off, info_calls;                         /* 0x94: loader calls stopped while running */
     u32 pool, touches, touch_xy, touch_kept;            /* 0x9c */
     u32 guide_draws;                                    /* 0xac */
+    u32 fx_calls, fx_grain;                             /* JPEG effect requests seen, and given grain */
 } state_t;
 __attribute__((section(".bss.state"), aligned(64), used)) volatile state_t S;
 
@@ -295,20 +296,26 @@ __attribute__((used)) int touch_pre(const volatile u16 *p)
     else if (ev != 1u && touch_down) { touch_down = 0; tq_push(x, y, 2u); }
     return 1;
 }
+static const char *pair_text(u32 a, u32 c, const char *mid)
+{
+    static char b[2][28]; static int z; char *o = b[z ^= 1]; u32 v[2] = { a, c }; int i = 0;
+    for (int k = 0; k < 2; k++) {
+        char t[11]; int n = 0; u32 q = v[k];
+        do { t[n++] = (char)('0' + q % 10u); q /= 10u; } while (q);
+        while (n) o[i++] = t[--n];
+        if (!k) for (const char *m = mid; *m; ) o[i++] = *m++;
+    }
+    o[i] = 0; return o;
+}
 const char *g100_touch_text(void)
 {
-    static char b[24]; u32 v[2] = { S.touch_xy & 0xFFFFu, S.touch_xy >> 16 }; int i = 0;
     if ((S.hooks & 0x30u) != 0x30u) return "Not active";
-    if (!S.touches) return "None yet";
-    for (int k = 0; k < 2; k++) {
-        char t[6]; int n = 0; u32 q = v[k];
-        do { t[n++] = (char)('0' + q % 10u); q /= 10u; } while (q);
-        while (n) b[i++] = t[--n];
-        if (!k) { b[i++] = ','; b[i++] = ' '; }
-    }
-    b[i] = 0; return b;
+    return S.touches ? pair_text(S.touch_xy & 0xFFFFu, S.touch_xy >> 16, ", ") : "None yet";
 }
-
+const char *g100_grain_text(void)                       /* JPEG requests that got grain, of all seen */
+{
+    return S.hooks & 0x40u ? pair_text(S.fx_grain, S.fx_calls, " of ") : "Not active";
+}
 const char *g100_display_text(void)
 {
     u32 m = OSD_MODE, w = OSD_MGR[0x18 / 4];
@@ -430,6 +437,20 @@ static void layers(u32 hide)                            /* our task: have the ca
     vis_lock(0x13u, &ctx);
     for (u32 out = 0; out < 2; out++) if (VIS_CACHE[out] & 0x80u) vis_reapply(out, 0, 1);
     vis_unlock(0x13u, &ctx);
+}
+
+/* ---- JPEG grain: ask the camera's own grain filter for it, only when no other effect is wanted ---- */
+extern int g100d_active_grain(void);
+static volatile u32 fx_level;                           /* 0 = off, 1 to 3 */
+__attribute__((used)) void fx_pre(u32 *fx)
+{
+    if (S.magic != MAGIC) return;
+    S.fx_calls++;
+    u32 v = fx_level;
+    if (!(S.hooks & 0x40u) || !v || v > 3u || S.open || S.beat > BEAT_MAX) return;
+    if (fx[3] | fx[6] | fx[8] | fx[13] | fx[18] | fx[20] | fx[22] | fx[26]) return;
+    fx[22] = 1; fx[23] = v; fx[24] = 0; fx[25] = 0;
+    S.fx_grain++;
 }
 
 /* ---- hook patching (RAM only, one 8-byte store) ---- */
@@ -584,7 +605,6 @@ static void nova_task(u32 exinf)
     g_init(band);
     feat_init();
     if (cfg_load_result <= 0) { cfg.lang = 1; cfg.open_combo = 2; }
-    cfg.grain = 1;        /* not available on this model yet */
     cfg.rec_limit_off = 0; cfg.sscan = 0; cfg.open_gate = 0; cfg.vq = 0; cfg.br4k = 0;
     i18n_init(); pages_init();
     S.luts = (u32)n_luts; S.cfg_result = (u32)cfg_load_result;
@@ -598,6 +618,7 @@ static void nova_task(u32 exinf)
         S.hooks |= hook(TAF_SITE, TAF_ORIG, (u32)taf_tramp) << 4;
         if (S.hooks & 0x10u) S.hooks |= hook_entry(TOUCH_FN, TOUCH_WORD, (u32)touch_tramp) << 5;
     }
+    if ((S.hooks & 7u) == 7u && hook(FX_SITE_A, FX_ORIG, (u32)fx_tramp) && hook(FX_SITE_B, FX_ORIG, (u32)fx_tramp)) S.hooks |= 0x40u;   /* optional */
     if ((S.hooks & 7u) != 7u) { marker("failed\n"); idle_forever(0xE3); }
     S.stage = 4;
     if (cfg.splash) {
@@ -668,6 +689,7 @@ static void nova_task(u32 exinf)
         } else {
             if (menu_is_open()) { menu_close(); can_lease(0); hash_ok = 0; }
             layers(0);   /* the watchdog let go */
+            fx_level = p_recording() ? 0 : (u32)g100d_active_grain();
             close_req = 0;
             update_chip();
             if (p_recording()) last_input = ticks_ms;

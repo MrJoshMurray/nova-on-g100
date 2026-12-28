@@ -104,6 +104,17 @@ taf_tramp:                      /* live-view tap to focus: not while the menu is
 1:  bx lr
     .align 2
 taf_orig:    .word 0x04E75B61
+    .balign 0x20
+    .thumb_func
+    .global fx_tramp
+fx_tramp:                       /* JPEG effect selector: r0 = effect record, r1 = result */
+    push {r0, r1, r2, lr}
+    bl fx_pre
+    pop {r0, r1, r2, lr}
+    ldr.w r12, fx_orig
+    bx r12
+    .align 2
+fx_orig:     .word 0x04DC3B73
 vis_orig:  .word 0x04CB2CBF
 lut_orig:  .word 0x04E3375D
 key_orig:  .word 0x04D4D0F1
