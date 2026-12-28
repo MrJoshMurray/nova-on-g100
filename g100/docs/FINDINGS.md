@@ -62,6 +62,12 @@ NOVA builds without protection locked up as soon as video recording started. Wit
 
 **Any program started by this loader needs the same protection.** NOVA replaces the loader's first word at `0x05290678` with a branch to its own check. While its task is alive, only the camera's original call runs. After a power-switch restart the task is gone, so the loader runs normally.
 
+### Memory survives the power switch
+
+After a power-switch restart, the program, its variables and its hooks are still in memory, but its task is gone. Hooks can therefore run early in the next start with old values. Check that the task exists before acting on them.
+
+On this camera NOVA's menu flashed up while switching off and again while switching on. Two changes together cured it: opening the menu when Fn1 is released instead of pressed, and dropping an "open" state left from before the restart. What opened the menu during switch-off was not traced.
+
 ## Background tasks
 
 | Item | Address | Status |
@@ -216,6 +222,21 @@ As a check, mid-tones and highlights in a JPEG taken with a stock monochrome tab
 
 Measured on a plain bright wall (standard deviation of fine detail in 8-bit brightness): 1 with grain off, then 11, 21 and 32 for strengths 1 to 3. Colour is almost unaffected.
 
+## Live View Composite
+
+The routine at `0x04E122DA` merges one 128-byte block: `r0` = result so far, `r1` = new frame, `r2` = output. It keeps the brighter of each pair of 12-bit RAW values, packed ten to 16 bytes. Its only callers are three worker tasks, each with an 8 KB stack.
+
+| Item | Address |
+|---|---|
+| Merge routine, first word `F0 B5 00 23` | `0x04E122DA` |
+| Calls | `0x04E1253C`, `0x04E126CE`, `0x04E12876` |
+| State record | `0x06A46850` |
+| Frame counter, 3 = second light frame | `+0x28` |
+| Workers finished (mask) | `+0x2C` |
+| Stage, 0 = not in use | `+0x30` |
+
+The record layout and the packing match the G100D. Averaging here instead of keeping the brighter value gives LiveND. **Tested in the emulator only.** Two of the calls cross an 8-byte boundary, so it is safer to patch the routine itself than its callers.
+
 ## Camera state
 
 | Item | Address | Status |
@@ -229,7 +250,6 @@ Measured on a plain bright wall (standard deviation of fine detail in 8-bit brig
 
 | Group | Call sites (*file*) | Target (*file*) | Evidence |
 |---|---|---|---|
-| Live composite | `0x39253C`, `0x3926CE`, `0x392876` | `0x3922DA` | All three spacings identical to the G100D |
 | Shutter decision | `0x1AFCAA`, `0x1B0C36`, `0x1B0FC0` | `0x1AEF18` | All three spacings identical |
 
 Not found yet: shutter count and the video feature addresses (bitrate, recording limit, Open Gate).

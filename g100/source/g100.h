@@ -74,5 +74,12 @@ FW_T(void, vis_unlock,  0x04C21DC8u, u32 id, u32 *ctx);                         
 #define FX_SITE_A 0x04DC3DC0u
 #define FX_SITE_B 0x04DC44B0u
 #define FX_ORIG   0x04DC3B72u
+/* Live View Composite. The merge routine (one 128-byte block: previous, new, result) keeps the brighter value; its
+ * only callers are the three worker tasks. State record as on the G100D, at another address. */
+#define LND_FN    0x04E122DAu
+#define LND_WORD  0x2300B5F0u                           /* push {r4-r7, lr}; movs r3, #0 */
+#define LC_STATE  ((volatile u32 *)0x06A46850u)
+#define LC_FRAME  LC_STATE[0x28 / 4]                    /* 3 = second light frame */
+#define LC_STAGE  LC_STATE[0x30 / 4]                    /* 0 = not in use */
 #define REC_STATE (*(volatile u32 *)0x06AF73C0u)       /* D: 0 = idle */
 #endif

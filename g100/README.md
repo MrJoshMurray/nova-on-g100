@@ -22,7 +22,8 @@ It has been tested on one camera.
 | Frame guides and safe area, on the rear screen and in the viewfinder | Working on the camera with 2.39:1 in 16:9 video. Not recorded in the video |
 | Battery level in the menu (100, 75, 50, 20 or 5%) | Working on the camera; seen at 20% only |
 | JPEG grain: Low, Standard and High | Working on the camera |
-| Video tools, Open Gate, LiveND | Not included yet |
+| LiveND: averages the frames of a Live View Composite | Included, not tested on the camera yet |
+| Video tools, Open Gate | Not included yet |
 
 The interface is in English only, to save memory.
 
@@ -47,7 +48,7 @@ NOVA stays available when you switch off and on. Repeat the steps after the batt
 
 | Control | What it does |
 |---|---|
-| Fn1 | Open or close NOVA |
+| Fn1 | Open NOVA (when you let go), or close it |
 | Arrows | Move |
 | MENU/SET | Open, or load a film |
 | Fn2 | Back |
@@ -76,7 +77,7 @@ NOVA creates `NOVA.CFG`, `NOVA.NEW` and `NOVA.RUN` on the card.
 ## If something goes wrong
 
 - **The camera locks up:** take the battery out for 30 seconds. To start without NOVA, take the card out too.
-- **NOVA does not appear:** switch off and on once more. It skips one start if the previous one was interrupted.
+- **NOVA does not appear:** switch off and on once more. It skips one start if the previous one was interrupted, for example by switching off within a few seconds.
 - **"Film needs NOVALUTS.BIN":** that file is missing from the top level of the card.
 - **The loader script stops with a mismatch:** your camera has a different build. Nothing has been installed.
 
@@ -99,7 +100,7 @@ Planned or being looked into. Nothing here is promised, and some of it may turn 
 | Feature | Where it stands |
 |---|---|
 | Picture shape set automatically | You choose it by hand for now |
-| LiveND | Likely hooks have been found, not tried |
+| LiveND | Included; needs testing on the camera. It does not stop by itself yet, so press the shutter to finish |
 | Video tools (bitrate, recording limit, Synchro Scan) | Addresses not found yet |
 | Open Gate | Addresses not found yet; may not be possible |
 | 1.33x anamorphic desqueeze | New idea, not in NOVA. The aim is a corrected live view for framing; recorded files would still need desqueezing when editing |

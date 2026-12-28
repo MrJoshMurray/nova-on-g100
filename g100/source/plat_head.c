@@ -22,7 +22,7 @@ void pages_init(void);
 void g100d_menu_key(u32 pressed, u32 held);
 void g100d_cfg_begin(void);
 extern int cfg_load_result;
-extern void lut_tramp(void), key_tramp(void), swap_tramp(void), vis_tramp(void), info_tramp(void), touch_tramp(void), taf_tramp(void), fx_tramp(void);
+extern void lut_tramp(void), key_tramp(void), swap_tramp(void), vis_tramp(void), info_tramp(void), touch_tramp(void), taf_tramp(void), fx_tramp(void), lnd_tramp(void);
 extern u32 __bss_start[], __bss_end[];
 
 /*@MEMHELPERS@*/
@@ -55,12 +55,15 @@ typedef struct {
     u32 loader_off, info_calls;                         /* 0x94: loader calls stopped while running */
     u32 pool, touches, touch_xy, touch_kept;            /* 0x9c */
     u32 guide_draws;                                    /* 0xac */
-    u32 fx_calls, fx_grain;                             /* JPEG effect requests seen, and given grain */
+    u32 fx_calls, fx_grain, lnd_frames, was_open;                             /* JPEG effect requests seen, and given grain */
 } state_t;
 __attribute__((section(".bss.state"), aligned(64), used)) volatile state_t S;
 
 static u32 band[SCR_W * BAND_H] __attribute__((aligned(64)));   /* also file and chip scratch */
-static u32 chip[CHIP_W * CHIP_ROWS];
+/* The film-name picture is in spare memory too (blank in the firmware file, watched unused on the camera). */
+#define CHIP_AREA 0x05800000u
+#define CHIP_END  0x05807000u
+static u32 *chip;
 static g100d_phase_scratch phase_a;                     /* scaling row, or look table while baking */
 static u32 scale_b[960];
 static u8  stack[12 * 1024] __attribute__((aligned(8)));
@@ -136,6 +139,16 @@ void *p_lease(u32 size)
     S.pool = 1;
     return (void *)POOL;
 }
+static u32 *chip_area(void)
+{
+    volatile u32 *tag = (volatile u32 *)(CHIP_END - 64u);
+    if (tag[0] != POOL_TAG || tag[1] != ~POOL_TAG) {
+        for (u32 a = CHIP_AREA; a < CHIP_END; a += 4) if (*(volatile u32 *)a != 0xFFFFFFFFu) return 0;
+        tag[1] = ~POOL_TAG; tag[0] = POOL_TAG;
+    }
+    return (u32 *)CHIP_AREA;
+}
+_Static_assert(CHIP_W * CHIP_ROWS * 4 <= CHIP_END - CHIP_AREA - 64, "chip area");
 void p_unlease(void *p) { (void)p; }
 void *p_scratch(u32 *len) { *len = sizeof band; return band; }
 
@@ -224,6 +237,7 @@ static u32 to_nova(u32 g)
     return (g & G_UP ? K_UP : 0) | (g & G_DOWN ? K_DOWN : 0) | (g & G_LEFT ? K_LEFT : 0) | (g & G_RIGHT ? K_RIGHT : 0)
          | (g & G_SET ? K_MENU : 0) | (g & G_DISP ? K_DISP : 0) | (g & G_FN2 ? K_FN2 : 0);
 }
+static u32 fn1_armed;
 static int key_pre(volatile u32 *rec)
 {
     if (S.magic != MAGIC || S.beat > BEAT_MAX) return 0;
@@ -234,7 +248,7 @@ static int key_pre(volatile u32 *rec)
     if (!any) return 0;                                 /* dials, lens and mode messages */
     last_input = ticks_ms; raw_keys = to_nova(held); raw_half = held & 0x100u;
     if (any & ~(u32)G_MENU) {                           /* shutter, video, play...: the camera comes first */
-        wait_release = 0; open_req = 0;
+        wait_release = 0; open_req = 0; fn1_armed = 0;
         if (S.open) close_req = 1;
         return 0;
     }
@@ -244,8 +258,13 @@ static int key_pre(volatile u32 *rec)
         wait_release = 0;
     }
     if (!S.open) {
-        if (down != G_FN1 || !live || (S.hooks & 7) != 7) return 0;
-        open_req = 1; wait_release = 1;
+        /* Open when Fn1 is let go: a press with no release (switching off) must not open the menu. */
+        if (down == G_FN1 && held == G_FN1 && live && (S.hooks & 7) == 7) { fn1_armed = 1; return 1; }
+        if (!fn1_armed) return 0;
+        if (held == G_FN1 && !down) return 1;
+        fn1_armed = 0;
+        if (held || up != G_FN1) return 0;
+        open_req = 1;
         return 1;
     }
     if (down & G_FN1) { close_req = 1; wait_release = 1; return 1; }
@@ -316,6 +335,7 @@ const char *g100_grain_text(void)                       /* JPEG requests that go
 {
     return S.hooks & 0x40u ? pair_text(S.fx_grain, S.fx_calls, " of ") : "Not active";
 }
+const char *g100_before_text(void) { return S.was_open == 2u ? "Open" : S.was_open ? "Closed" : "First start"; }
 const char *g100_display_text(void)
 {
     u32 m = OSD_MODE, w = OSD_MGR[0x18 / 4];
@@ -387,9 +407,11 @@ static void draw_guides(const u32 *fbs)
         hud_key[k] = any ? key : 0;
     }
 }
+static int is_running(void);
 __attribute__((used)) int swap_hold(u32 *idx)
 {
     if (S.magic != MAGIC) return 0;
+    if (S.open && !is_running()) { S.magic = 0; return 0; }     /* memory from before a power-switch restart */
     S.swaps++;
     if (++S.beat > BEAT_MAX) {                          /* our task has stopped: let go of everything */
         if (S.open) { S.open = 0; S.stood_down++; }
@@ -453,6 +475,32 @@ __attribute__((used)) void fx_pre(u32 *fx)
     S.fx_grain++;
 }
 
+/* ---- LiveND: average the frames of a Live View Composite instead of keeping the brightest ---- */
+#include "livend_g100d.h"
+extern int g100d_active_livend(void);
+static volatile u32 lnd_mode, lnd_max;                  /* fixed while a composite is running */
+__attribute__((used)) int lnd_merge(const u32 *prev, const u32 *cur, u32 *out)      /* three worker tasks at once */
+{
+    if (S.magic != MAGIC || !lnd_mode || S.beat > BEAT_MAX) return 0;
+    u32 f = LC_FRAME;
+    u32 n = lnd_max && f - 1u > lnd_max ? lnd_max : f - 1u;
+    if (S.lnd_frames != n) S.lnd_frames = n;
+    livend_merge_80px(prev, cur, out, f, lnd_max);
+    return 1;
+}
+static void lnd_step(void)
+{
+    if (LC_STAGE) return;
+    lnd_max = livend_target_frames(g100d_active_livend());
+    lnd_mode = S.hooks & 0x80u ? (u32)g100d_active_livend() : 0;
+}
+int g100d_livend_sync(void) { lnd_step(); return S.hooks >> 7 & 1; }
+const char *g100_livend_text(void)
+{
+    if (!(S.hooks & 0x80u)) return "Not active";
+    return S.lnd_frames ? pair_text(S.lnd_frames, lnd_max, " of ") : "None yet";
+}
+
 /* ---- hook patching (RAM only, one 8-byte store) ---- */
 static void icache_all(void)
 {
@@ -464,14 +512,14 @@ static u32 bl_bits(u32 from, u32 to)
     u32 j1 = ~((d >> 23) ^ s) & 1, j2 = ~((d >> 22) ^ s) & 1;
     return (0xF000u | s << 10 | (d >> 12 & 0x3FF)) | (0xD000u | j1 << 13 | j2 << 11 | (d >> 1 & 0x7FF)) << 16;
 }
-static u32 hook(u32 site, u32 orig, u32 tramp)
+static u32 patch4(u32 site, u32 old, u32 want)
 {
     volatile u32 *q = (volatile u32 *)(site & ~7u);
-    u32 want = bl_bits(site, tramp & ~1u), k = site & 7, w0 = q[0], w1 = q[1];
+    u32 k = site & 7, w0 = q[0], w1 = q[1];
     if (k & 1 || k > 4) return 0;
     u32 cur = k == 2 ? w0 >> 16 | w1 << 16 : k ? w1 : w0;
     if (cur == want) return 1;
-    if (cur != bl_bits(site, orig)) return 0;
+    if (cur != old) return 0;
     register u32 r2 __asm__("r2") = k == 2 ? (w0 & 0xFFFF) | want << 16 : k ? w0 : want;
     register u32 r3 __asm__("r3") = k == 2 ? (w1 & 0xFFFF0000u) | want >> 16 : k ? want : w1;
     __asm__ volatile("strd r2, r3, [%0]\n dsb sy" :: "r"(q), "r"(r2), "r"(r3) : "memory");
@@ -480,6 +528,8 @@ static u32 hook(u32 site, u32 orig, u32 tramp)
     cur = k == 2 ? q[0] >> 16 | q[1] << 16 : q[k / 4];
     return cur == want;
 }
+
+static u32 hook(u32 site, u32 orig, u32 tramp) { return patch4(site, bl_bits(site, orig), bl_bits(site, tramp & ~1u)); }
 
 /* one aligned word: b.w to our entry over the first instruction of a camera function */
 static u32 hook_entry(u32 fn, u32 orig, u32 tramp)
@@ -537,7 +587,7 @@ static void update_chip(void)
 {
     static char was[80]; static int was_k;
     char t[80]; int k, same = 1;
-    k = S.open ? 0 : feat_chip_text(t);
+    k = S.open || !chip ? 0 : feat_chip_text(t);
     if (k == 1 && (ticks_ms - chip_t0 > CHIP_MS || raw_half)) k = 0;   /* the film name: briefly, never while shooting */
     if (!k) {
         if (chip_ready) {
@@ -557,7 +607,7 @@ static void update_chip(void)
     chip_ready = 1;
 }
 /* ---- watch two areas that are blank in the firmware file; read only, nothing uses them yet ---- */
-static const u32 SPARE[2][2] = { { 0x05800000u, 0x0582F000u }, { 0x05EC4000u, 0x05F6F000u } };
+static const u32 SPARE[2][2] = { { CHIP_END, 0x0582F000u }, { 0x05EC4000u, 0x05F6F000u } };
 static void spare_step(void)
 {
     static u32 z, at, dirty;
@@ -603,6 +653,7 @@ static void nova_task(u32 exinf)
     marker("starting\n");
     S.stage = 2;
     g_init(band);
+    chip = chip_area();
     feat_init();
     if (cfg_load_result <= 0) { cfg.lang = 1; cfg.open_combo = 2; }
     cfg.rec_limit_off = 0; cfg.sscan = 0; cfg.open_gate = 0; cfg.vq = 0; cfg.br4k = 0;
@@ -619,6 +670,7 @@ static void nova_task(u32 exinf)
         if (S.hooks & 0x10u) S.hooks |= hook_entry(TOUCH_FN, TOUCH_WORD, (u32)touch_tramp) << 5;
     }
     if ((S.hooks & 7u) == 7u && hook(FX_SITE_A, FX_ORIG, (u32)fx_tramp) && hook(FX_SITE_B, FX_ORIG, (u32)fx_tramp)) S.hooks |= 0x40u;   /* optional */
+    if ((S.hooks & 7u) == 7u) S.hooks |= patch4(LND_FN, LND_WORD, bl_bits(LND_FN, (u32)lnd_tramp & ~1u) & ~0x40000000u) << 7;   /* optional */
     if ((S.hooks & 7u) != 7u) { marker("failed\n"); idle_forever(0xE3); }
     S.stage = 4;
     if (cfg.splash) {
@@ -693,8 +745,9 @@ static void nova_task(u32 exinf)
             close_req = 0;
             update_chip();
             if (p_recording()) last_input = ticks_ms;
-            else if (!(div++ & 7u)) feat_tick(ticks_ms, 0);
-            if (!p_recording()) spare_step();
+            else if (!LC_STAGE && !(div++ & 7u)) feat_tick(ticks_ms, 0);      /* no card use during a composite */
+            if (!p_recording() && !LC_STAGE) spare_step();
+            lnd_step();
             nap(25);
         }
     }
@@ -721,10 +774,11 @@ __attribute__((used)) int g100_main(u32 calls)          /* runs in the card-moun
     (void)calls;
     icache_all();
     if (is_running()) { S.boots++; quiet_loader(); return (int)S.task_id; }
+    u32 was = S.task_id >= 235 && S.task_id <= 237 && S.open <= 1u ? S.open + 1u : 0;     /* last session, if any */
     S.magic = 0;
     __asm__ volatile("dsb sy" ::: "memory");
     for (u32 *p = __bss_start; p < __bss_end; p++) *p = 0;
-    S.serial = 1; S.boots = 1; S.magic = MAGIC;
+    S.serial = 1; S.boots = 1; S.was_open = was; S.magic = MAGIC;
     ctsk.tskatr = 2; ctsk.task = nova_task; ctsk.itskpri = 150; ctsk.stksz = sizeof stack; ctsk.stk = stack;
     for (u32 t = 237; t >= 235; t--)
         if (!TASK_TABLE[t - 1] && cre_tsk(t, &ctsk) == 0) { S.task_id = t; quiet_loader(); return (int)t; }

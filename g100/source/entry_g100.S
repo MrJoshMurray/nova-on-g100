@@ -115,6 +115,22 @@ fx_tramp:                       /* JPEG effect selector: r0 = effect record, r1 
     bx r12
     .align 2
 fx_orig:     .word 0x04DC3B73
+    .balign 0x20
+    .thumb_func
+    .global lnd_tramp
+lnd_tramp:                      /* replaces the first two instructions of the composite merge routine */
+    push {r0, r1, r2, lr}
+    bl lnd_merge
+    cmp r0, #0
+    pop {r0, r1, r2, lr}
+    bne 1f
+    push {r4, r5, r6, r7, lr}
+    movs r3, #0
+    ldr.w r12, lnd_rest
+    bx r12
+1:  bx lr
+    .align 2
+lnd_rest:    .word 0x04E122DF
 vis_orig:  .word 0x04CB2CBF
 lut_orig:  .word 0x04E3375D
 key_orig:  .word 0x04D4D0F1

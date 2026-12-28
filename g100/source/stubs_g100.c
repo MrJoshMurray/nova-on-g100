@@ -9,4 +9,3 @@ int g100d_set_alli(int on) { return !on; }
 int g100d_is_4kphoto(void) { return 0; }
 int g100d_rec_fmt_is_mp4(void) { return 0; }
 int g100d_efc_sync(void) { return 1; }
-int g100d_livend_sync(void) { return 1; }

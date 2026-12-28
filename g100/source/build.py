@@ -16,13 +16,13 @@ open('out/feat_g100.c','w',encoding='utf8').write(f.replace(k,'extern int g100_s
 sp.check_call([sys.executable,'mkplat.py']);sp.check_call([sys.executable,'mkpages.py'])
 gen=lambda n:('out/%s_g100d_generated.c'%n) if os.path.exists('out/%s_g100d_generated.c'%n) else U+'/%s.c'%n
 cpu=['-mcpu=cortex-a7','-mthumb'];cc='arm-none-eabi-gcc'
-F=cpu+'-Os -ffreestanding -nostdlib -ffunction-sections -fdata-sections -fno-builtin -fno-exceptions -fstack-usage -DNOVA_NO_S9 -DCUBE_HOST'.split()+['-I'+x for x in('.','out',D+'/simulator',U)]
-srcs=[gen('gfx'),'out/ui_g100d_generated.c',D+'/simulator/menu_g100d_port.c',gen('can')]+[U+'/%s.c'%n for n in('filmdb','looks')]+['out/assets.c']+[U+'/%s.c'%n for n in('lutc','lut3d','cube')]+['out/feat_g100.c','out/pages_g100.c','i18n_g100.c','stubs_g100.c','out/plat_g100.c']
+F=cpu+'-Os -ffreestanding -nostdlib -ffunction-sections -fdata-sections -fno-builtin -fno-exceptions -fstack-usage -DNOVA_NO_S9 -DCUBE_HOST'.split()+['-I'+x for x in('.','out',D+'/simulator',D+'/s9_bridge',U)]
+srcs=[gen('gfx'),'out/ui_g100d_generated.c',D+'/simulator/menu_g100d_port.c',gen('can')]+[U+'/%s.c'%n for n in('filmdb','looks')]+['out/assets.c']+[U+'/%s.c'%n for n in('lutc','lut3d','cube')]+['out/feat_g100.c','out/pages_g100.c','i18n_g100.c','stubs_g100.c','out/plat_g100.c',D+'/s9_bridge/livend_g100d.c']
 sp.check_call([cc,*cpu,'-c','entry_g100.S','-o','obj/entry.o']);objs=['obj/entry.o']
 for s in srcs:
     o='obj/'+os.path.basename(s)[:-2]+'.o';objs.append(o)
     w=['-Wall','-Wextra','-Wno-unused-function','-Wno-misleading-indentation'] if 'plat_g100' in s else ['-w']
-    sp.check_call([cc,*F,*w,'-c',s,'-o',o])
+    sp.check_call([cc,*F,*(['-O2'] if 'livend' in s else []),*w,'-c',s,'-o',o])
 sp.check_call([cc,*cpu,'-nostdlib','-Wl,--gc-sections','-T','g100.ld','-o','obj/nova.elf',*objs,'-lgcc'])
 sp.check_call(['arm-none-eabi-objcopy','-O','binary','obj/nova.elf','obj/nova.bin'])
 d=open('obj/nova.bin','rb').read();d+=b'\0'*(-len(d)%512);assert d[:4]==b'G100' and len(d)<0x6B000
