@@ -32,6 +32,11 @@ FW_T(int, key_release, 0x04C7AD52u, u32 pool, volatile u32 *rec);               
 #define OSD_REC  ((volatile u32 *)0x08640F08u)
 #define OSD_MGR  ((volatile u32 *)0x0861FA30u)
 /* The camera's own layout table gives 960 x 640 for display 0 (rear) and 1280 x 960 for display 1 (viewfinder). */
+/* Battery, as read by the camera's own 0x04CFF8A8: level 1-5 = 100, 75, 50, 20, 5 %; level 0, or supply reading above
+ * the limit, = external power or not measured yet. */
+#define BATT_LEVEL  (*(volatile u16 *)0x04AA9216u)
+#define BATT_SUPPLY (*(volatile u16 *)0x04AA9218u)
+#define BATT_LIMIT  (*(volatile u16 *)0x04B190ECu)
 /* Display mode the camera passes to its display hardware on every overlay swap: 0 = rear 960x640, 1 = viewfinder
  * 1280x960, 12 = viewfinder with half the lines (guides stay off). Set by 0x054D58EA. (0x08475F5C is not it: stays 0.) */
 #define OSD_MODE    (*(volatile u32 *)0x084753FCu)

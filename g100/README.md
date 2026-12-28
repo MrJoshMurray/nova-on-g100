@@ -20,7 +20,8 @@ It has been tested on one camera.
 | Settings saved to the card | Working on the camera |
 | Your own `.cube` files | Working on the camera |
 | Frame guides and safe area, on the rear screen and in the viewfinder | Working on the camera with 2.39:1 in 16:9 video. Not recorded in the video |
-| Grain, battery icon | Not included yet |
+| Battery level in the menu (100, 75, 50, 20 or 5%) | Working on the camera; seen at 20% only |
+| Grain | Not included yet |
 | Video tools, Open Gate, LiveND | Not included yet |
 
 The interface is in English only, to save memory.
@@ -94,7 +95,6 @@ Planned or being looked into. Nothing here is promised, and some of it may turn 
 | Feature | Where it stands |
 |---|---|
 | Picture shape set automatically | You choose it by hand for now |
-| Battery icon | The camera's battery reading has not been found yet |
 | JPEG grain | A possible hook has been found, not tried |
 | LiveND | Likely hooks have been found, not tried |
 | Video tools (bitrate, recording limit, Synchro Scan) | Addresses not found yet |

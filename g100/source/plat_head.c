@@ -149,8 +149,12 @@ u32  p_ip_calls(void) { return S.lut_calls[0]; }
 u32  g100d_power_count(void) { return 0; }
 u32  g100d_shutter_count(void) { return 0; }
 int  g100d_native_vlog(void) { return 0; }
-int  g100d_battery_percent(void) { return -1; }         /* not located on this model: icon hidden */
-int  p_battery_bars(void) { return 3; }
+int  g100d_battery_percent(void)                        /* -1 hides the icon */
+{
+    static const u8 pc[5] = { 100, 75, 50, 20, 5 }; u32 v = BATT_LEVEL;
+    return v == 0u || v > 5u || BATT_SUPPLY > BATT_LIMIT ? -1 : pc[v - 1u];
+}
+int  p_battery_bars(void) { int p = g100d_battery_percent(); return p < 0 || p > 75 ? 3 : p > 50 ? 2 : p > 20 ? 1 : 0; }
 void p_state_text(int what, char *d)
 {
     d[0] = 0;

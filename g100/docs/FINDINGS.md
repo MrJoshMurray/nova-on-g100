@@ -207,6 +207,8 @@ As a check, mid-tones and highlights in a JPEG taken with a stock monochrome tab
 | Item | Address | Status |
 |---|---|---|
 | Clock: hour, minute, second bytes | `0x06A535B0` | Confirmed |
+| Battery level, 16-bit: 1 to 5 = 100, 75, 50, 20, 5 % | `0x04AA9216` | Confirmed at level 4. Same address as on the G100D |
+| Supply reading and its limit, 16-bit: above the limit = external power | `0x04AA9218`, `0x04B190EC` | From the camera's reader at `0x04CFF8A8` |
 | Movie state word, 0 when idle | `0x06AF73C0` | Matched. Same position in its structure as on the G100D |
 
 ## Matched, not tried
@@ -217,7 +219,7 @@ As a check, mid-tones and highlights in a JPEG taken with a stock monochrome tab
 | Shutter decision | `0x1AFCAA`, `0x1B0C36`, `0x1B0FC0` | `0x1AEF18` | All three spacings identical |
 | JPEG grain | `0x343DC0`, `0x3444B0` | `0x343B72` | Candidate only: one of two spacings identical |
 
-Not found yet: battery level, shutter count and the video feature addresses (bitrate, recording limit, Open Gate).
+Not found yet: shutter count and the video feature addresses (bitrate, recording limit, Open Gate).
 
 ## Corrections to my first post
 
