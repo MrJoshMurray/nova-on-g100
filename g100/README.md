@@ -76,6 +76,21 @@ The result is `g100/source/obj/G100DLDR.BIN`. Most of the code is shared with NO
 
 Camera addresses, hooks and pitfalls are in [docs/FINDINGS.md](docs/FINDINGS.md). No Panasonic firmware is included here. Please do not add firmware files or memory dumps.
 
+## Roadmap
+
+Planned or being looked into. Nothing here is promised, and some of it may turn out not to be possible on this camera.
+
+| Feature | Where it stands |
+|---|---|
+| `.cube` files | The code is included; needs testing on the camera |
+| Frame guides | NOVA has these; needs a safe way to draw them on this camera |
+| Battery icon | The camera's battery reading has not been found yet |
+| JPEG grain | A possible hook has been found, not tried |
+| LiveND | Likely hooks have been found, not tried |
+| Video tools (bitrate, recording limit, Synchro Scan) | Addresses not found yet |
+| Open Gate | Addresses not found yet; may not be possible |
+| 1.33x anamorphic desqueeze | New idea, not in NOVA. The aim is a corrected live view for framing; recorded files would still need desqueezing when editing |
+
 ## Credits and licence
 
 - NOVA by frxncyyy and contributors
