@@ -1,0 +1,87 @@
+# NOVA for the original DC-G100
+
+An experimental port of NOVA to the **original Panasonic LUMIX DC-G100**, by MrJoshua. It runs from the SD card and uses temporary memory only: nothing is written to the camera's flash, and taking the battery out for 30 seconds removes it.
+
+> **Do not use the G100D installer or its flash files from this repository on a DC-G100.** They are for a different camera. Use only the files named on this page.
+
+## Will it work on my camera?
+
+It is made for one firmware build, known here as **1.31**. That camera shows "Ver 1.3" in its menu, but so do cameras with at least one other build. The loader script checks the camera's code first, and stops before changing anything if it does not match.
+
+It has been tested on one camera.
+
+## What works
+
+| Feature | Status |
+|---|---|
+| NOVA menu, by buttons and touch | Working on the camera |
+| Film shelf, fine-tuning and live peek | Working on the camera |
+| Film looks in live view, JPEGs and video | Working on the camera |
+| Settings saved to the card | Working on the camera |
+| Your own `.cube` files | Not tested on the camera |
+| Grain, frame guides, battery icon | Not included yet |
+| Video tools, Open Gate, LiveND | Not included yet |
+
+The interface is in English only, to save memory. Use the rear screen, because the menu is not centred in the viewfinder.
+
+## Install
+
+You need a Mac or Linux computer with Python 3, a spare SD card, and the read tool from [lumix-gx8-usb-service](https://github.com/gavenomix/lumix-gx8-usb-service) at `~/github/lumix-gx8-usb-service`, with its requirements installed. I have only tried this on a Mac.
+
+1. Copy `g100/dist/G100DLDR.BIN` and `dist/firmware-v0.913/NOVALUTS.BIN` to the top level of the card. The second file holds the film colours.
+2. Unplug USB and take the camera's battery out for 30 seconds.
+3. Put the card and battery back. Hold **Fn4 + WB + DISP** while switching on, then plug in USB.
+4. From the top of this repository, run:
+
+   ```
+   python3 -I g100/g100_ram_loader.py --install
+   ```
+
+5. Unplug USB, then switch the camera off and on normally. Wait for "NOVA ready".
+
+NOVA stays available when you switch off and on. Repeat the steps after the battery has been out, or to install a new version.
+
+## Use
+
+| Control | What it does |
+|---|---|
+| Fn1 | Open or close NOVA |
+| Arrows | Move |
+| MENU/SET | Open, or load a film |
+| Fn2 | Back |
+| DISP | Peek at live view |
+| Half-press | Close NOVA and focus |
+| Touch | Tap, drag and swipe in the menu |
+
+The film name shows for about 4 seconds after start-up or closing NOVA. You can turn it off under **Interface**.
+
+NOVA creates `NOVA.CFG`, `NOVA.NEW` and `NOVA.RUN` on the card.
+
+## If something goes wrong
+
+- **The camera locks up:** take the battery out for 30 seconds. To start without NOVA, take the card out too.
+- **NOVA does not appear:** switch off and on once more. It skips one start if the previous one was interrupted.
+- **"Film needs NOVALUTS.BIN":** that file is missing from the top level of the card.
+- **The loader script stops with a mismatch:** your camera has a different build. Nothing has been installed.
+
+## Build
+
+You need `arm-none-eabi-gcc`, Python 3 with the packages in `developer/simulator/requirements.txt`, and a copy of [frxncyyy/nova](https://github.com/frxncyyy/nova) at commit `a9cc1b0`:
+
+```
+python3 g100/source/build.py <path to nova>
+```
+
+The result is `g100/source/obj/G100DLDR.BIN`. Most of the code is shared with NOVA and NOVA-on-G100D; `g100/source/` holds only what is different on this camera.
+
+Camera addresses, hooks and pitfalls are in [docs/FINDINGS.md](docs/FINDINGS.md). No Panasonic firmware is included here. Please do not add firmware files or memory dumps.
+
+## Credits and licence
+
+- NOVA by frxncyyy and contributors
+- NOVA-on-G100D by SodaPromise
+- DC-G100 port by MrJoshua
+
+MIT with the Commons Clause (not for sale). See [LICENSE](../LICENSE) and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+This is an unofficial project, not connected with Panasonic. You use it at your own risk.

@@ -1,0 +1,5 @@
+source/out/
+source/obj/
+# never commit Panasonic firmware or memory dumps
+*_program*.bin
+*_dump*.bin

@@ -1,3 +1,5 @@
+> **Original DC-G100 owners: start at [g100/](g100/README.md).** This fork adds an experimental port for that camera. Everything below is for the DC-G100D. Do not use the G100D installer or flash files on a DC-G100.
+
 **English** · [简体中文](#zh-cn)
 
 <a id="english"></a>
