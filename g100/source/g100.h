@@ -2,6 +2,7 @@
  * C = confirmed on the camera, D = matched by disassembly only. */
 #ifndef G100_H
 #define G100_H
+#include "fw_addr.h"
 typedef unsigned char  u8;
 typedef unsigned short u16;
 typedef unsigned int   u32;
@@ -17,7 +18,7 @@ FW_T(long long, fs_seek,  0x04DFBC18u, fs_file *f, int pad, long long off, int w
 FW_T(int, fw_fs_get_volume, 0x04D6FE1Cu, int vol_id, void **vol);                            /* D */
 FW_T(int, fw_fs_find,       0x04D6F9C4u, void *vol, void *spec, int *h, void *buf, int *found, u32 lim, int *h2);
 FW_T(int, fw_fs_find_close, 0x04D6FB3Eu, int h, int h2);
-FW_A(void, dcache_clean_inv, 0x04F397F4u, void *addr, u32 len);                              /* C */
+FW_A(void, dcache_clean_inv, FW_DCACHE + 0u, void *addr, u32 len);                              /* C */
 #define dcache_clean dcache_clean_inv
 typedef struct { u32 tskatr, exinf; void (*task)(u32); int itskpri; u32 stksz; void *stk; } ctsk_t;
 /* Never use the camera's acre_tsk (0x04BBD2D0): it hands out the lowest free ID, but the camera itself creates tasks
@@ -56,18 +57,18 @@ FW_T(void, vis_lock,    0x04C21824u, u32 id, u32 *ctx);                         
 FW_T(void, vis_reapply, 0x04C2185Eu, u32 out, u32 mask, u32 use_cached);                     /* D */
 FW_T(void, vis_unlock,  0x04C21DC8u, u32 id, u32 *ctx);                                      /* D */
 /* touch: handler entry (r0 = record: u16 x, y, .., [4] = 1 down, 2 up, 3 drag) and tap-to-focus call */
-#define TOUCH_FN      0x04E9516Cu                      /* D */
+#define TOUCH_FN      (FW_TOUCH_FN + 0u)                      /* D */
 #define TOUCH_WORD    0x47F0E92Du                      /* push.w {r4-r10,lr} */
-#define TAF_SITE      0x04E9565Cu                      /* D */
-#define TAF_ORIG      0x04E75B60u
+#define TAF_SITE      (FW_TAF_SITE + 0u)                      /* D */
+#define TAF_ORIG      (FW_TAF_ORIG + 0u)
 /* spare memory: blank in the firmware file and still blank after photos, video and playback on the camera */
 #define POOL          0x057E8000u
 #define POOL_SIZE     96256u
 #define POOL_TAG      0x4C4F5047u
 /* RAM loader. Its hook is in the camera's "card size and free space" routine, not a one-off mount routine, so
  * the loader ran again (and reread this file over the running program) each time the camera asked. */
-#define LOADER       0x05290678u
-#define LOADER_WORD  0xF5DBB570u                       /* push {r4-r6,lr} + first half of bl */
+#define LOADER       (FW_LOADER + 0u)
+#define LOADER_WORD  (FW_LOADER_WORD + 0u)                       /* push {r4-r6,lr} + first half of bl */
 /* state */
 #define RTC_HMS   ((volatile const u8 *)0x06A535B0u)   /* D: hour, minute, second */
 /* Both JPEG builders pass a private 124-byte effect record to this selector (same layout as on the G100D). */

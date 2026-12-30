@@ -42,6 +42,19 @@ Service mode: hold Fn4 + WB + DISP while switching on, then connect USB.
 
 The camera's own data runs up to `0x053840DF`, so the G100D load address of `0x05380000` cannot be used.
 
+## Build 1.30 compared with 1.31
+
+Of the addresses the port uses, only these differ. They come from comparing the two firmware files, and **have not been confirmed on a 1.30 camera**. Every other address the port uses is the same in both.
+
+| Item | 1.31 | 1.30 | Shift |
+|---|---|---|---|
+| Tap-to-focus function | `0x04E75B60` | `0x04E76078` | +0x518 |
+| Touch handler | `0x04E9516C` | `0x04E95684` | +0x518 |
+| Tap-to-focus call | `0x04E9565C` | `0x04E95B74` | +0x518 |
+| Data cache clean and invalidate | `0x04F397F4` | `0x04F39304` | -0x4F0 |
+| Instruction cache invalidate | `0x04F39A1C` | `0x04F3952C` | -0x4F0 |
+| Blank gap used by the loader, 148 bytes | `0x05290678` | `0x05290140` | -0x538 |
+
 ## Loading a program from the card
 
 The loader is the 92-byte Stage-1 idea from the G100D project, rebuilt for this camera. It hooks one call, then loads `A:\G100DLDR.BIN` to `0x05385000` and calls the code after the 4-byte `G100` marker.

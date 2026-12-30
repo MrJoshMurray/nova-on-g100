@@ -1,4 +1,5 @@
 """pages_g100.c: NOVA-on-G100D's pages without the rows this model cannot use yet."""
+import os
 s=open('../../developer/simulator/pages_g100d.c',encoding='utf8').read()
 def rep(a,b,n=1):
     global s
@@ -9,7 +10,7 @@ def drop(start):                              # drop one item row
     i=s.index(start);j=s.index('\n',i);s=s[:i]+s[j+1:]
 for r in (' {"Highlight diffusion"',' {"Film halation"',' {"Open NOVA with"',
           ' {"3rd-party lens EFC"','    ABOUT_ROW("Shutter count"','    ABOUT_ROW("Power count"'):drop(r)
-rep('return "DC-G100D"','return "DC-G100"');rep('return "V1.5"','return "1.31"')
+rep('return "DC-G100D"','return "DC-G100"');rep('return "V1.5"','return "%s"'%os.environ.get('G100_VER','1.31'))
 rep('    ABOUT_ROW("Port by", IC_CHECK_CIRCLE, inf_port),','    ABOUT_ROW("G100D port by", IC_CHECK_CIRCLE, inf_port),')
 rep('#undef ABOUT_ROW','#undef ABOUT_ROW\n')
 rep('    ABOUT_ROW("Firmware", IC_MEMORY, inf_fw),','    ABOUT_ROW("Firmware", IC_MEMORY, inf_fw),\n    ABOUT_ROW("Spare memory check", IC_MEMORY, inf_spare),\n    ABOUT_ROW("Last touch", IC_MEMORY, inf_info),\n    ABOUT_ROW("Display in use", IC_MEMORY, inf_disp),\n    ABOUT_ROW("JPEGs with grain", IC_MEMORY, inf_grain),\n    ABOUT_ROW("LiveND frames", IC_MEMORY, inf_lnd),\n    ABOUT_ROW("NOVA at last switch-off", IC_MEMORY, inf_was),')

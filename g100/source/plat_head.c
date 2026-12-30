@@ -772,6 +772,9 @@ static void quiet_loader(void)
 __attribute__((used)) int g100_main(u32 calls)          /* runs in the card-mount task */
 {
     (void)calls;
+#if G100_FW != 131
+    if (*(volatile u16 *)0x04B60000u != FW_VERSION) return 0;       /* another build: touch nothing */
+#endif
     icache_all();
     if (is_running()) { S.boots++; quiet_loader(); return (int)S.task_id; }
     u32 was = S.task_id >= 235 && S.task_id <= 237 && S.open <= 1u ? S.open + 1u : 0;     /* last session, if any */

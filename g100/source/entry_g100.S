@@ -1,3 +1,4 @@
+#include "fw_addr.h"
     .syntax unified
     .thumb
     .section .text.head, "ax", %progbits
@@ -74,7 +75,7 @@ info_tramp:                     /* +0x80: replaces the first instruction pair of
     bx r2
     .align 2
 info_orig:   .word 0x04C6C25D
-loader_rest: .word 0x0529067F
+loader_rest: .word FW_LOADER + 7
     .balign 0x20
     .thumb_func
     .global touch_tramp
@@ -89,7 +90,7 @@ touch_tramp:                    /* replaces the first instruction of the camera'
     bx r12
 1:  bx lr
     .align 2
-touch_rest:  .word 0x04E95171
+touch_rest:  .word FW_TOUCH_FN + 5
     .balign 0x20
     .thumb_func
     .global taf_tramp
@@ -103,7 +104,7 @@ taf_tramp:                      /* live-view tap to focus: not while the menu is
     bx r12
 1:  bx lr
     .align 2
-taf_orig:    .word 0x04E75B61
+taf_orig:    .word FW_TAF_ORIG + 1
     .balign 0x20
     .thumb_func
     .global fx_tramp

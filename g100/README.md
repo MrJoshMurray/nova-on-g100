@@ -10,6 +10,8 @@ It is made for one firmware build, known here as **1.31**. That camera shows "Ve
 
 It has been tested on one camera.
 
+There is also a separate **test version for build 1.30**, which has not run on a camera yet. See [Testing the build 1.30 version](docs/TESTING-1.30.md). The rest of this page is about 1.31.
+
 ## What works
 
 | Feature | Status |
@@ -89,7 +91,7 @@ You need `arm-none-eabi-gcc`, Python 3 with the packages in `developer/simulator
 python3 g100/source/build.py <path to nova>
 ```
 
-The result is `g100/source/obj/G100DLDR.BIN`. Most of the code is shared with NOVA and NOVA-on-G100D; `g100/source/` holds only what is different on this camera.
+The result is `g100/source/obj/G100DLDR.BIN`. Add `130` to the end of the command to make `G100DL30.BIN` for build 1.30 instead. Most of the code is shared with NOVA and NOVA-on-G100D; `g100/source/` holds only what is different on this camera.
 
 Camera addresses, hooks and pitfalls are in [docs/FINDINGS.md](docs/FINDINGS.md). No Panasonic firmware is included here. Please do not add firmware files or memory dumps.
 
