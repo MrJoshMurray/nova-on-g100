@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · [Temporary RAM](ram-mode.md) · [Persistent Flash](flash-mode.md) · **Troubleshooting**
+[Home](G100D-README.md) · [First-time installation](installation-first-time.md) · [Temporary RAM](ram-mode.md) · [Persistent Flash](flash-mode.md) · **Troubleshooting**
 
 First separate the layer that failed:
 
@@ -166,7 +166,7 @@ decrypted official firmware, or an unredacted full-card image. Installer accepta
 <a id="zh-cn"></a>
 # 故障排查
 
-[首页](../README.md) · [首次安装](installation-first-time.md) · [临时 RAM](ram-mode.md) · [持久化 Flash](flash-mode.md) · **故障排查**
+[首页](G100D-README.md) · [首次安装](installation-first-time.md) · [临时 RAM](ram-mode.md) · [持久化 Flash](flash-mode.md) · **故障排查**
 
 首先区分发生故障的层级：
 

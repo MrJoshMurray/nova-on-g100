@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · [Temporary RAM](ram-mode.md) · **Persistent Flash** · [Troubleshooting](troubleshooting.md)
+[Home](G100D-README.md) · [First-time installation](installation-first-time.md) · [Temporary RAM](ram-mode.md) · **Persistent Flash** · [Troubleshooting](troubleshooting.md)
 
 > [!WARNING]
 > **Risk tier R3: camera Flash is rewritten.** An interrupted write, unreliable power/contact or an early-boot failure can
@@ -167,7 +167,7 @@ installer state-machine tests. See [developer/TESTPLAN.md](../developer/TESTPLAN
 <a id="zh-cn"></a>
 # 持久化 Flash 模式
 
-[首页](../README.md) · [首次安装](installation-first-time.md) · [临时 RAM](ram-mode.md) · **持久化 Flash** · [故障排查](troubleshooting.md)
+[首页](G100D-README.md) · [首次安装](installation-first-time.md) · [临时 RAM](ram-mode.md) · **持久化 Flash** · [故障排查](troubleshooting.md)
 
 > [!WARNING]
 > **风险等级 R3：相机 Flash 会被重写。**写入中断、供电或接触不可靠，或早期启动失败，都可能使相机启动失败。本项目没有经过验证的独立恢复方法。恢复容器仅在相机仍能启动并进入其官方升级器时才有帮助。请使用电量充足的电池和可靠的直连线路。除非持久化的价值值得承担这一风险，否则请优先选择[临时 RAM](ram-mode.md)。

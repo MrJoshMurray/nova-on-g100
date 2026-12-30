@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Developers](DEVELOPERS.md) · [Installer](INSTALLER.md) · [User installation guide](../docs/installation-first-time.md) · [Feedback](../README.md#feedback-and-bug-reports)
+[Developers](DEVELOPERS.md) · [Installer](INSTALLER.md) · [User installation guide](../docs/installation-first-time.md) · [Feedback](../docs/G100D-README.md#feedback-and-bug-reports)
 
 This page records what is confirmed for V0.913 and what remains for the new host installer and packaged Flash update
 sequence. It distinguishes maintainer-confirmed camera results from offline verification of the repository package.
@@ -106,7 +106,7 @@ Before release notes claim persistent Flash fully verified, record B2–B12 outc
 
 ## 5. Reporting guide
 
-Use the [camera-test template](../.github/ISSUE_TEMPLATE/camera-test.md), open a
+Use the [camera-test template](https://github.com/SodaPromise/nova-on-g100d/blob/main/.github/ISSUE_TEMPLATE/camera-test.md), open a
 [GitHub issue](https://github.com/SodaPromise/nova-on-g100d/issues), or email **sodaxunuo@gmail.com**.
 
 ```text
@@ -128,7 +128,7 @@ Never send private signing material, key backups, decrypted firmware or an unrev
 <a id="zh-cn"></a>
 # NOVA G100D — 验证记录与安装器验收计划
 
-[开发者](DEVELOPERS.md) · [安装器](INSTALLER.md) · [用户安装指南](../docs/installation-first-time.md) · [反馈](../README.md#feedback-and-bug-reports)
+[开发者](DEVELOPERS.md) · [安装器](INSTALLER.md) · [用户安装指南](../docs/installation-first-time.md) · [反馈](../docs/G100D-README.md#feedback-and-bug-reports)
 
 本页记录 V0.913 已确认的内容，并说明仅新统一主机安装器与封装 Flash 更新序列仍待验收。页面区分维护者已在相机实机上确认的结果，与对仓库包的离线验证。
 
@@ -221,7 +221,7 @@ V0.913 应用及其功能已通过验收。本表仅检查安装 RAM 引导程�
 
 ## 5. 报告指南
 
-请使用[相机测试模板](../.github/ISSUE_TEMPLATE/camera-test.md)，提交 [GitHub issue](https://github.com/SodaPromise/nova-on-g100d/issues)，或发送邮件至 **sodaxunuo@gmail.com**。
+请使用[相机测试模板](https://github.com/SodaPromise/nova-on-g100d/blob/main/.github/ISSUE_TEMPLATE/camera-test.md)，提交 [GitHub issue](https://github.com/SodaPromise/nova-on-g100d/issues)，或发送邮件至 **sodaxunuo@gmail.com**。
 
 ```text
 相机／型号 MC3231／固件：

@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Home](../README.md) · **Features** · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · [Troubleshooting](troubleshooting.md)
+[Home](G100D-README.md) · **Features** · [First-time installation](installation-first-time.md) · [Using NOVA](using-nova.md) · [Troubleshooting](troubleshooting.md)
 
 NOVA on G100D V0.913 Preview ports the upstream NOVA interface and colour work to the Panasonic DC-G100D (in both
 **Standard** and optional **S9 Menu Beta** editions). The V0.913 Preview core application and active features listed
@@ -268,7 +268,7 @@ regression and 17/17 installer tests; see [developer/TESTPLAN.md](../developer/T
 <a id="zh-cn"></a>
 # NOVA 功能详解
 
-[首页](../README.md) · **功能** · [首次安装](installation-first-time.md) · [使用 NOVA](using-nova.md) · [故障排查](troubleshooting.md)
+[首页](G100D-README.md) · **功能** · [首次安装](installation-first-time.md) · [使用 NOVA](using-nova.md) · [故障排查](troubleshooting.md)
 
 G100D 上的 NOVA V0.913 Preview 将上游 NOVA 界面与色彩工作移植到 Panasonic DC-G100D（提供**标准版**与 **S9 菜单 Beta 版**）。核心应用与以下主要功能（含**副厂镜头电子前帘解锁**）已由项目维护者在目标相机上完成实机验证；**LiveND（实时合成）** 与 S9 菜单新补齐的 48 项原厂入口已完成全量 ARM Unicorn 离线端到端验证，以 **Beta** 形态发布。这些截图由模拟器捕获的 960×640 画面；75% 电池读数是模拟器的固定样本。
 

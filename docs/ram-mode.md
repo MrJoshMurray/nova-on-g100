@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · **Temporary RAM** · [Persistent Flash](flash-mode.md) · [Troubleshooting](troubleshooting.md)
+[Home](G100D-README.md) · [First-time installation](installation-first-time.md) · **Temporary RAM** · [Persistent Flash](flash-mode.md) · [Troubleshooting](troubleshooting.md)
 
 Temporary RAM is the **recommended first route**. It writes a small bootstrap and mount hook into volatile memory only.
 Removing the battery clears them and returns the camera to stock RAM. Camera Flash is not written.
@@ -162,7 +162,7 @@ belong to [the installer acceptance checklist](../developer/TESTPLAN.md).
 <a id="zh-cn"></a>
 # 临时 RAM 模式
 
-[首页](../README.md) · [首次安装](installation-first-time.md) · **临时 RAM** · [持久化 Flash](flash-mode.md) · [故障排查](troubleshooting.md)
+[首页](G100D-README.md) · [首次安装](installation-first-time.md) · **临时 RAM** · [持久化 Flash](flash-mode.md) · [故障排查](troubleshooting.md)
 
 临时 RAM 是**推荐的首选路线**。它只将一个小型引导程序和挂载钩子写入易失 RAM。
 拔出电池会清除它们，让相机恢复原厂 RAM。相机 Flash 不会写入。

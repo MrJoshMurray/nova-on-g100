@@ -1,5 +1,7 @@
 # NOVA for the original DC-G100
 
+[Project home](../README.md)
+
 An experimental port of NOVA to the **original Panasonic LUMIX DC-G100**, by MrJoshua. It runs from the SD card and uses temporary memory only: nothing is written to the camera's flash, and taking the battery out for 30 seconds removes it.
 
 > **Do not use the G100D installer or its flash files from this repository on a DC-G100.** They are for a different camera. Use only the files named on this page.

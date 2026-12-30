@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Home](../README.md) · **First-time installation** · [Using NOVA](using-nova.md) · [Features](features.md) · [Temporary RAM](ram-mode.md) · [Persistent Flash](flash-mode.md) · [Troubleshooting](troubleshooting.md)
+[Home](G100D-README.md) · **First-time installation** · [Using NOVA](using-nova.md) · [Features](features.md) · [Temporary RAM](ram-mode.md) · [Persistent Flash](flash-mode.md) · [Troubleshooting](troubleshooting.md)
 
 > **Unofficial community modification. No warranty. Not affiliated with Panasonic.**
 > This project uses a community-researched camera engineering interface and, on the persistent route, modified update
@@ -275,7 +275,7 @@ maintainer. See [developer/TESTPLAN.md](../developer/TESTPLAN.md) for the full o
 <a id="zh-cn"></a>
 # 为 NOVA 准备你的 Lumix DC-G100D（首次安装）
 
-[首页](../README.md) · **首次安装** · [使用 NOVA](using-nova.md) · [功能](features.md) · [临时 RAM](ram-mode.md) · [持久 Flash](flash-mode.md) · [故障排查](troubleshooting.md)
+[首页](G100D-README.md) · **首次安装** · [使用 NOVA](using-nova.md) · [功能](features.md) · [临时 RAM](ram-mode.md) · [持久 Flash](flash-mode.md) · [故障排查](troubleshooting.md)
 
 > **非官方社区修改。不提供任何担保。与 Panasonic 无关联。**
 > 本项目使用经社区研究的相机工程接口，并在持久化路线上使用由项目签名的修改版更新

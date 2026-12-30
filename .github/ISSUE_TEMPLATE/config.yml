@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: DC-G100D help
+    url: https://github.com/SodaPromise/nova-on-g100d/issues
+    about: This repository is for the original DC-G100. G100D questions belong in SodaPromise's project.

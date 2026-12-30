@@ -3,7 +3,7 @@
 **English** · [简体中文](#zh-cn)
 
 
-[Home](../README.md) · [First-time installation](installation-first-time.md) · **Using NOVA** · [Features](features.md) · [Troubleshooting](troubleshooting.md)
+[Home](G100D-README.md) · [First-time installation](installation-first-time.md) · **Using NOVA** · [Features](features.md) · [Troubleshooting](troubleshooting.md)
 
 This guide assumes NOVA V0.913 Preview is already prepared on a supported DC-G100D. For first installation choose
 [Temporary RAM](ram-mode.md) first, or read the full [Persistent Flash](flash-mode.md) route before writing Flash.
@@ -118,7 +118,7 @@ persistent-route camera that fails before normal operation, follow the
 <a id="zh-cn"></a>
 # 使用 NOVA
 
-[首页](../README.md) · [首次安装](installation-first-time.md) · **使用 NOVA** · [功能](features.md) · [故障排查](troubleshooting.md)
+[首页](G100D-README.md) · [首次安装](installation-first-time.md) · **使用 NOVA** · [功能](features.md) · [故障排查](troubleshooting.md)
 
 本指南假定 NOVA V0.913 Preview 已在一台受支持的 DC-G100D 上准备完成。首次安装时，请先选择[临时 RAM](ram-mode.md)，或者在写入 Flash 前阅读完整的[持久 Flash](flash-mode.md)路线。
 
