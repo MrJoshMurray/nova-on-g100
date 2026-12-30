@@ -1,5 +1,5 @@
 /* fw_addr.h - the only camera addresses that differ between builds 1.31 and 1.30. Also used by entry_g100.S.
- * 1.30 values come from comparing the two firmware files; they have not run on a 1.30 camera yet. */
+ * 1.30 values come from comparing the two firmware files; NOVA has since run on a 1.30 camera. */
 #ifndef FW_ADDR_H
 #define FW_ADDR_H
 #if G100_FW == 130

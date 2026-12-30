@@ -44,7 +44,7 @@ The camera's own data runs up to `0x053840DF`, so the G100D load address of `0x0
 
 ## Build 1.30 compared with 1.31
 
-Of the addresses the port uses, only these differ. They come from comparing the two firmware files, and **have not been confirmed on a 1.30 camera**. Every other address the port uses is the same in both.
+Of the addresses the port uses, only these differ. They come from comparing the two firmware files. The loader's check, install and NOVA itself, including touch, have since worked on a 1.30 camera. Every other address the port uses is the same in both.
 
 | Item | 1.31 | 1.30 | Shift |
 |---|---|---|---|

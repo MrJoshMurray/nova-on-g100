@@ -10,9 +10,9 @@ An experimental port of NOVA to the **original Panasonic LUMIX DC-G100**, by MrJ
 
 It is made for one firmware build, known here as **1.31**. That camera shows "Ver 1.3" in its menu, but so do cameras with at least one other build. The loader script checks the camera's code first, and stops before changing anything if it does not match.
 
-It has been tested on one camera.
+It has been tested on one 1.31 camera.
 
-There is also a separate **test version for build 1.30**, which has not run on a camera yet. See [Testing the build 1.30 version](docs/TESTING-1.30.md). The rest of this page is about 1.31.
+There is also a separate **version for build 1.30**, working on one camera. See [NOVA for build 1.30](docs/TESTING-1.30.md). The rest of this page is about 1.31.
 
 ## What works
 
@@ -81,6 +81,7 @@ NOVA creates `NOVA.CFG`, `NOVA.NEW` and `NOVA.RUN` on the card.
 ## If something goes wrong
 
 - **The camera locks up:** take the battery out for 30 seconds. To start without NOVA, take the card out too.
+- **The screen goes black while the menu is open:** the camera's own power saving does not see your button presses there. Set **Setup > Economy > Auto LVF/Monitor Off** to a longer time or **OFF** for now.
 - **NOVA does not appear:** switch off and on once more. It skips one start if the previous one was interrupted, for example by switching off within a few seconds.
 - **"Film needs NOVALUTS.BIN":** that file is missing from the top level of the card.
 - **The loader script stops with a mismatch:** your camera has a different build. Nothing has been installed.

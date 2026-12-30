@@ -12,7 +12,7 @@
   <a href="g100/README.md#install"><b>Install</b></a> ·
   <a href="g100/README.md#use"><b>Use</b></a> ·
   <a href="g100/README.md#if-something-goes-wrong"><b>Help</b></a> ·
-  <a href="g100/docs/TESTING-1.30.md"><b>Test build 1.30</b></a> ·
+  <a href="g100/docs/TESTING-1.30.md"><b>Build 1.30</b></a> ·
   <a href="g100/docs/FINDINGS.md"><b>Technical notes</b></a> ·
   <a href="https://github.com/MrJoshMurray/nova-on-g100/issues"><b>Issues</b></a>
 </p>
@@ -35,8 +35,8 @@ It runs from the SD card and uses the camera's temporary memory only. Nothing is
 
 | Camera | Start here |
 |---|---|
-| DC-G100, build 1.31 | [Install guide](g100/README.md#install). Working on one camera so far |
-| DC-G100, build 1.30 | [Test version](g100/docs/TESTING-1.30.md). Not yet run on a camera, so testers are very welcome |
+| DC-G100, build 1.31 | [Install guide](g100/README.md#install). Working on one camera |
+| DC-G100, build 1.30 | [1.30 guide](g100/docs/TESTING-1.30.md). Working on one camera, tested by riley-martin |
 | DC-G100D | [SodaPromise/nova-on-g100d](https://github.com/SodaPromise/nova-on-g100d). This repository is not for you |
 
 Both DC-G100 builds show "Ver 1.3" in the camera's menu. The loader scripts can tell them apart, and stop before changing anything if the camera does not match.
@@ -74,6 +74,7 @@ Please do not post Panasonic firmware files or memory dumps.
 - [NOVA](https://github.com/frxncyyy/nova) by frxncyyy and contributors
 - [NOVA-on-G100D](https://github.com/SodaPromise/nova-on-g100d) by SodaPromise
 - DC-G100 port by MrJoshua
+- Build 1.30 tested by [riley-martin](https://github.com/riley-martin)
 
 MIT with the Commons Clause: free to use, change and share, but not to sell. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

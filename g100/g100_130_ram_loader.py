@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""DC-G100 build 1.30 (0x0130): temporary RAM loader for NOVA. TEST VERSION.
+"""DC-G100 build 1.30 (0x0130): temporary RAM loader for NOVA.
 
-Not yet run on a 1.30 camera: its addresses and checksums come from the 1.30
-firmware file. Run --status first.
+Its addresses and checksums come from the 1.30 firmware file, and it has worked
+on one 1.30 camera. Run --status first.
 
   (no option)  explain the plan; sends nothing
   --install    check the camera, write the loader to RAM, verify, then hook it

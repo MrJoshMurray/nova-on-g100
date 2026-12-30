@@ -1,6 +1,6 @@
-# Testing the build 1.30 version
+# NOVA for build 1.30
 
-**This has not run on a 1.30 camera yet.** It was made by comparing the 1.30 and 1.31 firmware files, and it passes in an emulator running the 1.30 code. You would be the first to try it on a camera.
+**This works on one 1.30 camera so far**, tested by [riley-martin](https://github.com/MrJoshMurray/nova-on-g100/issues/1) on 30-Dec-2026. More testers are welcome.
 
 It uses temporary memory only. Nothing is written to flash, and taking the battery out for 30 seconds removes it. You use it at your own risk.
 
