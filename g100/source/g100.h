@@ -33,6 +33,10 @@ FW_T(int, key_release, 0x04C7AD52u, u32 pool, volatile u32 *rec);               
 #define OSD_REC  ((volatile u32 *)0x08640F08u)
 #define OSD_MGR  ((volatile u32 *)0x0861FA30u)
 /* The camera's own layout table gives 960 x 640 for display 0 (rear) and 1280 x 960 for display 1 (viewfinder). */
+/* "Someone is using the camera": restarts the Economy timers (display off, sleep). The camera calls this at the end of
+ * its key handler and from its touch handler, both of which NOVA cuts short while its menu is open. */
+#define ACTIVITY_FN   0x04DFD536u
+#define ACTIVITY_WORD 0x4EE3B570u                       /* push {r4-r6, lr}; ldr r6, [pc, #..] */
 /* Battery, as read by the camera's own 0x04CFF8A8: level 1-5 = 100, 75, 50, 20, 5 %; level 0, or supply reading above
  * the limit, = external power or not measured yet. */
 #define BATT_LEVEL  (*(volatile u16 *)0x04AA9216u)

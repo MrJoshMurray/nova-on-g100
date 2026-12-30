@@ -276,10 +276,16 @@ static int key_pre(volatile u32 *rec)
     }
     return 1;
 }
+/* Call only from the camera's own key and touch tasks, as the camera does. */
+static void user_active(void)
+{
+    if (*(volatile u32 *)ACTIVITY_FN == ACTIVITY_WORD) ((void (*)(void))(ACTIVITY_FN | 1u))();
+}
 __attribute__((used)) int key_filter(volatile u32 *rec)
 {
     if (!key_pre(rec)) return 0;
     key_release(6u, rec); S.kept++;                     /* or the camera runs out of key records */
+    user_active();                                      /* or the screen goes off while the menu is in use */
     return 1;
 }
 
@@ -308,6 +314,7 @@ __attribute__((used)) int touch_pre(const volatile u16 *p)
         return ev != 1u;
     }
     S.touch_kept++;
+    if (ev != 3u) user_active();
     if (x >= SCR_W) x = SCR_W - 1;
     if (y >= SCR_H) y = SCR_H - 1;
     if (ev == 1u || (ev == 3u && !touch_down)) { touch_down = 1; tq_push(x, y, 1u); }
@@ -626,13 +633,17 @@ const char *g100_spare_text(void)
     return S.spare_bad[0] ? (S.spare_bad[1] ? "Both used" : "Area 1 used") : (S.spare_bad[1] ? "Area 2 used" : "Both unused");
 }
 static const char RUN_PATH[] = "a:\\NOVA.RUN";          /* "starting" left behind = last start failed: skip one */
-static int marker_starting(void)
+/* How many starts in a row did not finish: 0, 1 ("starting") or 2 ("retrying"). */
+static int marker_unfinished(void)
 {
-    static char b[64] __attribute__((aligned(64))); const char *w = "starting";
-    int n = p_file_read(RUN_PATH, b, 16);
-    if (n < 8) return 0;
-    for (int i = 0; i < 8; i++) if (b[i] != w[i]) return 0;
-    return 1;
+    static char b[64] __attribute__((aligned(64))); static const char w[2][9] = { "starting", "retrying" };
+    if (p_file_read(RUN_PATH, b, 16) < 8) return 0;
+    for (int k = 0; k < 2; k++) {
+        int i = 0;
+        while (i < 8 && b[i] == w[k][i]) i++;
+        if (i == 8) return k + 1;
+    }
+    return 0;
 }
 static void marker(const char *s)
 {
@@ -649,8 +660,9 @@ static void nova_task(u32 exinf)
     S.stage = 1;
     for (int i = 0; i < 400 && !ok; i++) { ok = buffers(fb) && swap_reg_ok(); nap(25); }
     if (!ok) idle_forever(0xE1);
-    if (marker_starting()) { marker("skipped\n"); idle_forever(0xE2); }
-    marker("starting\n");
+    int unfinished = marker_unfinished();
+    if (unfinished == 2) { marker("skipped\n"); idle_forever(0xE2); }     /* a quick off and on is not a crash; twice may be */
+    marker(unfinished ? "retrying\n" : "starting\n");
     S.stage = 2;
     g_init(band);
     chip = chip_area();
@@ -660,7 +672,7 @@ static void nova_task(u32 exinf)
     i18n_init(); pages_init();
     S.luts = (u32)n_luts; S.cfg_result = (u32)cfg_load_result;
     S.stage = 3;
-    if (cfg_load_result > 0) feat_boot_apply();
+    if (cfg_load_result > 0) { feat_boot_apply(); feat_grain_changed(); }    /* the film comes back, so its grain does too */
     S.hooks = hook(LUT_SITE, LUT_ORIG, (u32)lut_tramp);
     S.hooks |= hook(KEY_SITE, KEY_ORIG, (u32)key_tramp) << 1;
     S.hooks |= hook(SWAP_SITE, SWAP_ORIG, (u32)swap_tramp) << 2;

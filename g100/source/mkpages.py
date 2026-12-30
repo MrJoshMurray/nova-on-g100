@@ -22,4 +22,5 @@ rep('static const char *inf_ver(item *it)','static const char *inf_port100(item 
 rep(' {"Outside the frame"',' {"Picture shape", IT_CHOICE, FL_NEW, IC_CROP_FREE, &g100_shape, SHAPES, N(SHAPES), 0,0,0,0, 0, 0, "Match this to the photo or video format you are shooting", 0},\n {"Outside the frame"')
 rep('static item it_over[] = {','extern int g100_shape;\nstatic const char *const SHAPES[] = {"3:2", "16:9", "4:3", "1:1"};\nstatic item it_over[] = {')
 rep('12-bit RAW averaging inside Live View Composite (M mode, tripod; auto-stops at target ND or press shutter)','Averages frames in Live View Composite (M mode, tripod). Press the shutter to finish')
+rep('JPEG only. After startup, load a film or adjust grain to activate.','JPEG only. Not shown in live view. Film default uses the level set for each film.')
 open('out/pages_g100.c','w',encoding='utf8').write(s)

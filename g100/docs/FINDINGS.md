@@ -81,6 +81,10 @@ After a power-switch restart, the program, its variables and its hooks are still
 
 On this camera NOVA's menu flashed up while switching off and again while switching on. Two changes together cured it: opening the menu when Fn1 is released instead of pressed, and dropping an "open" state left from before the restart. What opened the menu during switch-off was not traced.
 
+## Power saving
+
+`0x04DFD536` restarts the camera's Economy timers (display off and sleep). The camera calls it at the end of its key handler and from its touch handler. A program that swallows key presses or touches must call it too, from the same tasks, or the screen goes off while it is being used. The address is the same in 1.30 and 1.31. **Emulator only so far**; the fault itself was seen on a camera.
+
 ## Background tasks
 
 | Item | Address | Status |

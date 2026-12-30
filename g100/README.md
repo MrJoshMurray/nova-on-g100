@@ -66,7 +66,7 @@ Put them in a folder called `LUTS` at the top level of the card. Names must be 8
 
 ### JPEG grain
 
-Open **Fine-tune**, scroll down to **Grain and texture**, and set **Grain (photos)**. It uses the camera's own grain filter, so it affects JPEGs only, not RAW files, live view or video. After switching on, it stays off until you load a film or change the setting. JPEG files are roughly twice as big with grain on.
+Open **Fine-tune**, scroll down to **Grain and texture**, and set **Grain (photos)**. It uses the camera's own grain filter, so it affects JPEGs only, not RAW files, live view or video. JPEG files are roughly twice as big with grain on.
 
 ### Frame guides
 
@@ -81,8 +81,7 @@ NOVA creates `NOVA.CFG`, `NOVA.NEW` and `NOVA.RUN` on the card.
 ## If something goes wrong
 
 - **The camera locks up:** take the battery out for 30 seconds. To start without NOVA, take the card out too.
-- **The screen goes black while the menu is open:** the camera's own power saving does not see your button presses there. Set **Setup > Economy > Auto LVF/Monitor Off** to a longer time or **OFF** for now.
-- **NOVA does not appear:** switch off and on once more. It skips one start if the previous one was interrupted, for example by switching off within a few seconds.
+- **NOVA does not appear:** switch off and on once more. It skips one start if the previous two were both interrupted, for example by switching off within a few seconds.
 - **"Film needs NOVALUTS.BIN":** that file is missing from the top level of the card.
 - **The loader script stops with a mismatch:** your camera has a different build. Nothing has been installed.
 
