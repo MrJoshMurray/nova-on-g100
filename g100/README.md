@@ -103,7 +103,7 @@ Planned or being looked into. Nothing here is promised, and some of it may turn 
 
 | Feature | Where it stands |
 |---|---|
-| Picture shape set automatically | You choose it by hand for now |
+| Frame guides that follow your photo or video format automatically | For now you set **Picture shape** by hand when you change format |
 | LiveND | Included; needs testing on the camera. It does not stop by itself yet, so press the shutter to finish |
 | Video tools (bitrate, recording limit, Synchro Scan) | Addresses not found yet |
 | Open Gate | Addresses not found yet; may not be possible |
